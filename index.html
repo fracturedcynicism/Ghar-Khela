@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghar Khela — The House Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100;200;300;400;500;600;700&family=Lexend+Deca:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── E-INK NEO-NOIR VARIABLES ─────────────────────────────────── */
+:root {
+  --ink: #1a1008;
+  --ink-light: #2d2416;
+  --paper: #f0ebe0;
+  --paper-warm: #ede6d3;
+  --paper-aged: #e8dfc8;
+  --paper-deep: #ddd4bc;
+  --gold: #8b6914;
+  --gold-light: #c9a84c;
+  --gold-pale: #d4b96a;
+  --crimson: #7a0f12;
+  --crimson-dark: #4a0a0c;
+  --fog: rgba(240,235,224,0.85);
+  --text-body: #1e1508;
+  --text-muted: #5a4e36;
+  --text-faint: #8a7a5c;
+  --border: #c4b08a;
+  --border-light: #ddd0b0;
+  --shadow: rgba(26,16,8,0.15);
+  --shadow-deep: rgba(26,16,8,0.3);
+  --noise-opacity: 0.035;
+  --reading-width: 680px;
+  --font-body: 'Lexend', sans-serif;
+}
+
+/* ── RESET & BASE ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--text-body);
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* E-INK PAPER TEXTURE */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: 
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+  z-index: 1000;
+  mix-blend-mode: multiply;
+}
+
+/* Subtle vignette */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(26,16,8,0.08) 100%);
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ── SCROLLBAR ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--paper-aged); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+/* ── LAYOUT ───────────────────────────────────────────────────── */
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── COVER SCREEN ─────────────────────────────────────────────── */
+#cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  position: relative;
+  background: var(--ink);
+  overflow: hidden;
+}
+
+#cover::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: 
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(139,105,20,0.06) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(139,105,20,0.04) 40px);
+}
+
+#cover::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, rgba(139,105,20,0.12) 0%, transparent 65%);
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 700px;
+}
+
+.cover-tagline {
+  font-family: var(--font-body);
+  font-weight: 200;
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+  opacity: 0.8;
+}
+
+.cover-title-ghar {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(4.5rem, 14vw, 8rem);
+  color: var(--paper);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  display: block;
+}
+
+.cover-title-khela {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(4.5rem, 14vw, 8rem);
+  color: var(--gold-light);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  display: block;
+  margin-bottom: 0.2em;
+}
+
+.cover-subtitle {
+  font-weight: 200;
+  font-size: 1.05rem;
+  color: rgba(240,235,224,0.45);
+  letter-spacing: 0.1em;
+  margin-bottom: 3.5rem;
+  font-style: italic;
+}
+
+.cover-rule {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 2.5rem;
+}
+
+.cover-meta {
+  font-weight: 300;
+  font-size: 0.8rem;
+  color: rgba(240,235,224,0.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 4rem;
+}
+
+.cover-begin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-begin-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+  z-index: -1;
+}
+
+.cover-begin-btn:hover { color: var(--ink); border-color: var(--gold-light); }
+.cover-begin-btn:hover::before { transform: translateX(0); }
+
+.cover-board-decoration {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  opacity: 0.12;
+  z-index: 2;
+}
+
+.cover-board-cell {
+  width: 14px;
+  height: 14px;
+}
+
+.cover-board-cell.dark { background: var(--gold); }
+.cover-board-cell.castle { background: var(--crimson); }
+
+/* ── TOP NAV / PROGRESS BAR ───────────────────────────────────── */
+#reader-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  background: var(--paper-warm);
+  border-bottom: 1px solid var(--border-light);
+  backdrop-filter: blur(12px);
+  display: none;
+}
+
+.nav-progress-bar {
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.nav-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.nav-btn:hover { background: var(--paper-deep); color: var(--ink); border-color: var(--border); }
+.nav-btn.active { background: var(--gold); color: var(--paper); border-color: var(--gold); }
+
+.nav-chapter-info {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+}
+
+/* ── SIDEBAR TOC ──────────────────────────────────────────────── */
+#toc-sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 300px;
+  background: var(--ink);
+  z-index: 600;
+  transform: translateX(-100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  padding: 5rem 0 2rem;
+  display: none;
+}
+
+#toc-sidebar.open { transform: translateX(0); }
+
+.toc-header {
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid rgba(139,105,20,0.2);
+  margin-bottom: 1rem;
+}
+
+.toc-header h2 {
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.toc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-left: 2px solid transparent;
+}
+
+.toc-item:hover { background: rgba(139,105,20,0.08); }
+.toc-item.active { border-left-color: var(--gold); background: rgba(139,105,20,0.12); }
+.toc-item.completed { border-left-color: var(--crimson-dark); }
+.toc-item.locked { opacity: 0.35; cursor: not-allowed; }
+
+.toc-num {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  min-width: 32px;
+  padding-top: 2px;
+}
+
+.toc-text { flex: 1; }
+.toc-bengali { font-size: 0.82rem; font-weight: 500; color: var(--paper); line-height: 1.3; }
+.toc-english { font-size: 0.7rem; font-weight: 300; color: rgba(240,235,224,0.4); letter-spacing: 0.03em; }
+
+.toc-lock { font-size: 0.7rem; color: rgba(240,235,224,0.2); padding-top: 3px; }
+.toc-check { font-size: 0.75rem; color: var(--gold); padding-top: 3px; }
+
+.toc-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,16,8,0.6);
+  z-index: 550;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* ── REWARDS PANEL ────────────────────────────────────────────── */
+#rewards-panel {
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  width: 320px;
+  background: var(--paper-warm);
+  border-left: 1px solid var(--border);
+  z-index: 600;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  padding: 5rem 0 2rem;
+  display: none;
+}
+
+#rewards-panel.open { transform: translateX(0); }
+
+.rewards-header {
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 1.5rem;
+}
+
+.rewards-header h2 {
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.rewards-xp-bar {
+  background: var(--border-light);
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 0.75rem;
+}
+
+.rewards-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+}
+
+.rewards-xp-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+  letter-spacing: 0.05em;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.badge-item {
+  border: 1px solid var(--border-light);
+  padding: 1rem 0.75rem;
+  text-align: center;
+  position: relative;
+  background: var(--paper);
+  transition: all 0.3s;
+}
+
+.badge-item.earned {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, var(--paper) 0%, rgba(139,105,20,0.06) 100%);
+}
+
+.badge-item.locked { opacity: 0.4; filter: grayscale(1); }
+
+.badge-icon { font-size: 1.8rem; display: block; margin-bottom: 0.4rem; line-height: 1; }
+.badge-name { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.badge-item.earned .badge-name { color: var(--gold); }
+
+.badge-new-indicator {
+  position: absolute; top: 4px; right: 4px;
+  width: 6px; height: 6px;
+  background: var(--crimson);
+  border-radius: 50%;
+  display: none;
+}
+
+.badge-item.new-badge .badge-new-indicator { display: block; }
+
+.rewards-stats {
+  padding: 0 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.rewards-stats h3 {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 0.5rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.75rem;
+}
+
+.stat-label { color: var(--text-muted); }
+.stat-value { font-weight: 600; color: var(--gold); }
+
+.reading-streak {
+  padding: 0 1.5rem;
+}
+
+.streak-header {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;
+}
+
+.streak-dots {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+
+.streak-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--border-light);
+  border: 1px solid var(--border);
+}
+
+.streak-dot.active { background: var(--gold); border-color: var(--gold-light); }
+.streak-dot.completed { background: var(--crimson); border-color: var(--crimson-dark); }
+
+/* ── ACHIEVEMENT TOAST ────────────────────────────────────────── */
+#achievement-toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--ink);
+  border: 1px solid var(--gold);
+  padding: 1rem 1.5rem;
+  max-width: 320px;
+  z-index: 900;
+  transform: translateY(120%) scale(0.95);
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+#achievement-toast.show {
+  transform: translateY(0) scale(1);
+}
+
+.toast-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+.toast-label {
+  font-size: 0.6rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.2rem;
+}
+.toast-title { font-size: 0.9rem; font-weight: 600; color: var(--paper); line-height: 1.3; }
+.toast-desc { font-size: 0.72rem; color: rgba(240,235,224,0.5); margin-top: 0.2rem; }
+
+/* ── MAIN READER CONTAINER ────────────────────────────────────── */
+#reader {
+  max-width: var(--reading-width);
+  margin: 0 auto;
+  padding: 6rem 2rem 8rem;
+  display: none;
+  position: relative;
+}
+
+/* ── TYPOGRAPHY SIZES ─────────────────────────────────────────── */
+.font-small  { --reader-size: 0.85rem; --reader-line: 1.8; }
+.font-medium { --reader-size: 0.95rem; --reader-line: 1.78; }
+.font-large  { --reader-size: 1.08rem; --reader-line: 1.75; }
+
+/* ── SECTION: DRAMATIS ─────────────────────────────────────────── */
+.section-dramatis { margin-bottom: 5rem; }
+
+.dramatis-heading {
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.dramatis-heading::after {
+  content: '◆';
+  display: block;
+  color: var(--gold);
+  font-size: 0.7rem;
+  margin-top: 1rem;
+  letter-spacing: 0.3em;
+}
+
+.suspect-entry { margin-bottom: 2.5rem; border-left: 3px solid var(--border-light); padding-left: 1.25rem; }
+.suspect-entry:hover { border-left-color: var(--gold); }
+
+.suspect-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.suspect-role {
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-left: 0.5rem;
+}
+
+.suspect-desc {
+  font-size: var(--reader-size, 0.95rem);
+  line-height: var(--reader-line, 1.78);
+  color: var(--text-body);
+  margin-top: 0.6rem;
+}
+
+/* ── PRELUDE / CHAPTER SECTIONS ───────────────────────────────── */
+.section-prelude,
+.section-chapter {
+  margin-bottom: 1rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.section-prelude.visible,
+.section-chapter.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-chapter { display: none; }
+.section-chapter.active { display: block; }
+.section-prelude.active { display: block; }
+
+/* ── CHAPTER HEADER ───────────────────────────────────────────── */
+.ch-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-top: 2rem;
+}
+
+.ch-number {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.ch-bengali {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.ch-english {
+  font-size: 1rem;
+  font-weight: 200;
+  color: var(--text-muted);
+  font-style: italic;
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.ch-game-tag {
+  display: inline-block;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  padding: 0.5rem 1.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ── EPIGRAPH ─────────────────────────────────────────────────── */
+.epigraph {
+  margin: 2rem auto 2.5rem;
+  max-width: 520px;
+  text-align: center;
+  padding: 1.5rem;
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-light);
+}
+
+.epigraph-text {
+  font-size: 0.88rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.7;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.epigraph-attr {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+  display: block;
+}
+
+/* ── BODY TEXT ────────────────────────────────────────────────── */
+.body-para {
+  font-size: var(--reader-size, 0.95rem);
+  line-height: var(--reader-line, 1.78);
+  color: var(--text-body);
+  margin-bottom: 1.1em;
+  font-weight: 300;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.body-para.italic {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* ── DIALOGUE ─────────────────────────────────────────────────── */
+.dialogue {
+  font-size: var(--reader-size, 0.95rem);
+  line-height: var(--reader-line, 1.78);
+  color: var(--text-body);
+  margin-bottom: 1.1em;
+  font-weight: 300;
+  padding-left: 1.5rem;
+  text-align: justify;
+  hyphens: auto;
+  border-left: 1px solid var(--border-light);
+}
+
+/* ── GAME MOVE BOX ────────────────────────────────────────────── */
+.game-move {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--crimson);
+  background: linear-gradient(135deg, rgba(122,15,18,0.04) 0%, rgba(122,15,18,0.02) 100%);
+  position: relative;
+}
+
+.game-move::before {
+  content: '▶';
+  position: absolute;
+  top: -0.6rem; left: -0.5rem;
+  font-size: 0.6rem;
+  color: var(--crimson);
+  background: var(--paper);
+  padding: 0 0.2rem;
+  line-height: 1.2;
+}
+
+.game-move-text {
+  font-size: 0.82rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--crimson);
+  line-height: 1.65;
+}
+
+/* ── SCENE BREAK ──────────────────────────────────────────────── */
+.scene-break {
+  text-align: center;
+  margin: 2.5rem 0;
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.5em;
+}
+
+/* ── PRELUDE SECTION ──────────────────────────────────────────── */
+.prelude-heading {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── CHAPTER NAV ARROWS ───────────────────────────────────────── */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-light);
+  gap: 1rem;
+}
+
+.chapter-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  transition: all 0.25s;
+  flex: 1;
+  text-align: left;
+}
+
+.chapter-nav-btn.next { flex-direction: row-reverse; text-align: right; }
+.chapter-nav-btn:hover { background: var(--paper-deep); color: var(--ink); border-color: var(--border); }
+.chapter-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+.ch-nav-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: block;
+  color: var(--gold);
+  margin-bottom: 0.15rem;
+}
+
+/* ── CHAPTER COMPLETION CARD ──────────────────────────────────── */
+.chapter-complete-card {
+  background: var(--ink);
+  padding: 2.5rem;
+  text-align: center;
+  margin: 3rem 0;
+  display: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.chapter-complete-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(139,105,20,0.03) 10px, rgba(139,105,20,0.03) 11px);
+}
+
+.chapter-complete-card.show { display: block; }
+
+.cc-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; }
+.cc-label {
+  font-size: 0.6rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.5rem;
+}
+.cc-title { font-size: 1.3rem; font-weight: 600; color: var(--paper); margin-bottom: 0.5rem; }
+.cc-xp { font-size: 0.8rem; color: var(--gold-pale); margin-bottom: 1.5rem; }
+.cc-quote {
+  font-size: 0.82rem; font-style: italic; color: rgba(240,235,224,0.5);
+  max-width: 400px; margin: 0 auto; line-height: 1.6;
+}
+
+/* ── BOOKMARK ─────────────────────────────────────────────────── */
+.bookmark-indicator {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 400;
+  display: none;
+}
+
+.bookmark-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.bookmark-dot.active { background: var(--gold); transform: scale(1.4); }
+.bookmark-dot.completed { background: var(--crimson); }
+.bookmark-dot:hover { background: var(--gold-light); }
+
+/* ── FONT SIZE PICKER ─────────────────────────────────────────── */
+.font-size-picker {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* ── READING LAMP (ambient glow) ──────────────────────────────── */
+.reading-lamp {
+  position: fixed;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 200px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+  display: none;
+}
+
+/* ── TITLE PAGE IN READER ─────────────────────────────────────── */
+.section-titlepage {
+  text-align: center;
+  padding: 4rem 0 5rem;
+  margin-bottom: 4rem;
+  border-bottom: 1px solid var(--border);
+  display: none;
+}
+
+.title-ghar {
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  display: block;
+}
+
+.title-khela {
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.title-sub {
+  font-size: 0.85rem;
+  font-weight: 200;
+  font-style: italic;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.title-rule {
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 2rem auto;
+}
+
+.title-meta {
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ── ANNOTATIONS / NOTES ──────────────────────────────────────── */
+.game-philosophy-note {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  font-style: italic;
+  text-align: center;
+  letter-spacing: 0.04em;
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  border-top: 1px dotted var(--border-light);
+  border-bottom: 1px dotted var(--border-light);
+}
+
+/* ── HIGHLIGHTING ─────────────────────────────────────────────── */
+.body-para::selection,
+.dialogue::selection {
+  background: rgba(139,105,20,0.2);
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  #reader { padding: 5rem 1.25rem 6rem; }
+  .ch-bengali { font-size: 1.8rem; }
+  .cover-title-ghar, .cover-title-khela { font-size: 4rem; }
+  #toc-sidebar { width: 260px; }
+  #rewards-panel { width: 280px; }
+}
+
+/* ── ANIMATIONS ───────────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes inkDrop {
+  0% { opacity: 0; transform: scale(0.92); }
+  60% { opacity: 1; transform: scale(1.01); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139,105,20,0); }
+  50% { box-shadow: 0 0 0 6px rgba(139,105,20,0.15); }
+}
+
+.badge-item.earn-animate { animation: goldPulse 0.8s ease; }
+
+/* ── COVER ANIMATIONS ─────────────────────────────────────────── */
+.cover-inner > * {
+  opacity: 0;
+  animation: fadeSlideUp 0.8s ease forwards;
+}
+
+.cover-tagline { animation-delay: 0.1s; }
+.cover-title-ghar { animation-delay: 0.25s; }
+.cover-title-khela { animation-delay: 0.35s; }
+.cover-subtitle { animation-delay: 0.5s; }
+.cover-rule { animation-delay: 0.6s; }
+.cover-meta { animation-delay: 0.7s; }
+.cover-begin-btn { animation-delay: 0.85s; }
+
+/* ── PAGE TRANSITION ──────────────────────────────────────────── */
+.page-transition {
+  position: fixed; inset: 0;
+  background: var(--ink);
+  z-index: 800;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.page-transition.fade-in { opacity: 1; pointer-events: all; }
+.page-transition.fade-out { opacity: 0; }
+
+/* ── READING MODE INDICATOR ───────────────────────────────────── */
+.reading-mode-badge {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper-warm);
+  border: 1px solid var(--border);
+  padding: 0.4rem 1rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: none;
+  z-index: 400;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+</style>
+</head>
+<body>
+<div class="page-transition" id="page-transition"></div>
+<div class="reading-lamp" id="reading-lamp"></div>
+
+<!-- ── COVER ──────────────────────────────────────────────────── -->
+<div id="cover">
+  <div class="cover-inner">
+    <p class="cover-tagline">A Neo-Noir Novella &nbsp;◆&nbsp; Kolkata &nbsp;◆&nbsp; Present Day</p>
+    <span class="cover-title-ghar">GHAR</span>
+    <span class="cover-title-khela">KHELA</span>
+    <p class="cover-subtitle">The House Game</p>
+    <div class="cover-rule"></div>
+    <p class="cover-meta">Eleven Games &nbsp;·&nbsp; Eleven Truths &nbsp;·&nbsp; One House</p>
+    <button class="cover-begin-btn" onclick="beginReading()">
+      <span>⬡</span>
+      <span>Enter the House</span>
+    </button>
+  </div>
+
+  <!-- 8x8 board decoration -->
+  <div class="cover-board-decoration" id="board-deco"></div>
+</div>
+
+<!-- ── READER NAV ──────────────────────────────────────────────── -->
+<nav id="reader-nav">
+  <div class="nav-progress-bar" id="progress-bar"></div>
+  <div class="nav-inner">
+    <span class="nav-title">Ghar Khela</span>
+    <span class="nav-chapter-info" id="nav-chapter-info">Prelude</span>
+    <div class="nav-controls">
+      <div class="font-size-picker">
+        <button class="nav-btn" onclick="setFontSize('small')" title="Small text">A</button>
+        <button class="nav-btn active" onclick="setFontSize('medium')" title="Medium text" id="fs-medium" style="font-size:0.85rem">A</button>
+        <button class="nav-btn" onclick="setFontSize('large')" title="Large text" style="font-size:1rem">A</button>
+      </div>
+      <button class="nav-btn" onclick="toggleTOC()" id="toc-btn">Contents</button>
+      <button class="nav-btn" onclick="toggleRewards()" id="rewards-btn">Rewards</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── TOC SIDEBAR ────────────────────────────────────────────── -->
+<div class="toc-overlay" id="toc-overlay" onclick="toggleTOC()"></div>
+<aside id="toc-sidebar">
+  <div class="toc-header"><h2>Table of Contents</h2></div>
+  <div id="toc-list"></div>
+</aside>
+
+<!-- ── REWARDS PANEL ──────────────────────────────────────────── -->
+<aside id="rewards-panel">
+  <div class="rewards-header">
+    <h2>Reader's Journal</h2>
+    <div class="rewards-xp-label" id="xp-label">0 XP · Novice Reader</div>
+    <div class="rewards-xp-bar"><div class="rewards-xp-fill" id="xp-fill"></div></div>
+  </div>
+  <div class="badge-grid" id="badge-grid"></div>
+  <div class="rewards-stats">
+    <h3>Reading Stats</h3>
+    <div class="stat-row"><span class="stat-label">Chapters Read</span><span class="stat-value" id="stat-chapters">0 / 13</span></div>
+    <div class="stat-row"><span class="stat-label">Time in House</span><span class="stat-value" id="stat-time">0 min</span></div>
+    <div class="stat-row"><span class="stat-label">Games Studied</span><span class="stat-value" id="stat-games">0 / 11</span></div>
+    <div class="stat-row"><span class="stat-label">Badges Earned</span><span class="stat-value" id="stat-badges">0 / 12</span></div>
+  </div>
+  <div class="reading-streak" style="padding-top:1.5rem">
+    <div class="streak-header">Chapter Progress</div>
+    <div class="streak-dots" id="streak-dots"></div>
+  </div>
+</aside>
+
+<!-- ── ACHIEVEMENT TOAST ───────────────────────────────────────── -->
+<div id="achievement-toast">
+  <span class="toast-icon" id="toast-icon">🏆</span>
+  <div>
+    <div class="toast-label">Achievement Unlocked</div>
+    <div class="toast-title" id="toast-title">Badge Name</div>
+    <div class="toast-desc" id="toast-desc">Description</div>
+  </div>
+</div>
+
+<!-- ── READER ──────────────────────────────────────────────────── -->
+<main id="reader" class="font-medium">
+  <div class="reading-mode-badge" id="reading-mode-badge">E-Ink Mode</div>
+  <!-- Content injected by JS -->
+</main>
+
+<!-- ── BOOKMARK DOTS ──────────────────────────────────────────── -->
+<div class="bookmark-indicator" id="bookmark-dots"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// STORY DATA
+// ══════════════════════════════════════════════════════════════════════════════
+
+const STORY = {
+  title: { ghar: "GHAR", khela: "KHELA", sub: "The House Game" },
+
+  characters: [
+    {
+      name: "Subir Mitra",
+      role: "Protagonist. Retired CBI Deputy Director. 58. Lives alone in Ballygunge. Has not touched a case file in four years.",
+      desc: "The man who walked away from Riya Bose. Who told himself it was above him, the case too political, the orders too clear. Who has spent four years drinking afternoon tea on his balcony pretending that the Hooghly is enough to look at."
+    },
+    {
+      name: "Kalyani Roychowdhury",
+      role: "The Heir. 62. East Wing. Last legitimate descendant of the Roychowdhury zamindar line.",
+      desc: "Occupies the original family quarters. Refuses to acknowledge the West Wing branch exists. Has not spoken to her cousin in eleven years except through lawyers."
+    },
+    {
+      name: "Pradip Roychowdhury",
+      role: "The Usurper. 55. West Wing. Kalyani's first cousin. Son of the branch the family spent two generations pretending wasn't theirs.",
+      desc: "Made his own money in construction. Moved back into Roychowdhury Bari three years ago by court order. Has been systematically renovating the West Wing in ways that make Kalyani's walls shake."
+    },
+    {
+      name: "Dr. Sutapa Sen",
+      role: "The Historian. 45. Lives in the central courtyard suite. Writing a book on Bengali aristocratic games.",
+      desc: "Was given residency rights by both branches simultaneously, neither knowing the other had agreed. Watches everything. Takes notes on everything. Pretends to be neutral."
+    },
+    {
+      name: "Jiten Ghosh",
+      role: "The Retainer. 70. Has served the Roychowdhury family since before either Kalyani or Pradip were born.",
+      desc: "Loyal to the house, not the heirs. Knows where every body was buried — figuratively and, Subir will come to suspect, perhaps literally."
+    },
+    {
+      name: "Meera Bose",
+      role: "The Daughter-in-Law. 38. Married into the East Wing branch. Kalyani's son's widow.",
+      desc: "Her husband Arko died inside this house fourteen months ago. First of the eleven deaths. Ruled cardiac arrest. Meera has not left the house since."
+    },
+    {
+      name: "Ranajit Seal",
+      role: "The Lawyer. 52. Visits the house twice weekly. Holds the documents that could end the property dispute in either direction.",
+      desc: "Drives a car that costs more than the houses of most of his clients. Arrives with a briefcase that has never, in Jiten's memory, been opened in front of anyone."
+    },
+    {
+      name: "Brishti Roychowdhury",
+      role: "The Granddaughter. 24. Pradip's daughter. Architecture student. Drawing plans for something she will not show her father.",
+      desc: "The only person in the house who moves between both wings freely. Everyone lets her. No one knows why they do."
+    },
+    {
+      name: "Nandan Basu",
+      role: "The Neighbour. 65. Owns the house immediately north. Shares one crumbling wall with the Roychowdhury property.",
+      desc: "Has been attempting to buy the Roychowdhury land for seven years. Is the only person connected to the house who stands to gain more from its ruin than from its survival."
+    },
+    {
+      name: "Amrita Das",
+      role: "The Journalist. 33. Writing a piece on North Kolkata's dying mansions for a magazine that may or may not still exist by the time she files.",
+      desc: "Has been given access to the house by Pradip. Has not told Kalyani. Takes photographs of rooms she has been told are locked."
+    },
+    {
+      name: "The House Itself",
+      role: "Roychowdhury Bari. Built 1887. 34 rooms. Two contested wings. One shared courtyard. Three known deaths in four years. Eight more in the preceding century.",
+      desc: "The eleventh character. Not a metaphor. The house is a participant."
+    }
+  ],
+
+  prelude: {
+    epigraph: { text: "Every Bengali house is a game still being played. The players change. The house remains.", attr: "Attributed to nobody. Heard everywhere." },
+    paragraphs: [
+      { type: 'p', text: "The fog comes off the Hooghly at four in the morning with the particular indifference of something that has been doing this for three hundred years and expects to be doing it for three hundred more. It moves through the gullies of North Kolkata like a slow argument, filling the spaces between buildings, muting the colours, turning the sodium streetlights into something amber and mournful." },
+      { type: 'p', text: "Subir Mitra was not asleep when his phone rang. He had not been sleeping well since 2021, which was the year he had retired, which was also the year he had finally admitted to himself that the retirement and the insomnia were the same event. He was sitting on his Ballygunge flat's balcony with a cup of tea that had gone cold, watching the far-off shimmer of the river through the fog and the dark, doing what he had become very accomplished at: thinking about nothing in particular with great intensity." },
+      { type: 'p', text: "The call was from a number he recognised and had not expected to see again." },
+      { type: 'p', text: "Commissioner Debabrata Roy. His former supervisor. The man who had given him the order that had made Riya Bose into a case file instead of a person." },
+      { type: 'd', text: '"Subir."' },
+      { type: 'd', text: '"Deba."' },
+      { type: 'd', text: '"There\'s a house in Shyambazar. Three deaths in four years, all ruled cardiac. A fourth body was found this morning. I need someone unofficial."' },
+      { type: 'd', text: '"Then find someone unofficially retired who didn\'t leave on my terms."' },
+      { type: 'd', text: '"There is no one else who knows what you know about the family."' },
+      { type: 'p', text: "A long pause over the phone, during which the fog moved and the river said nothing." },
+      { type: 'd', text: '"The Roychowdhury family," Subir said. It was not a question.' },
+      { type: 'd', text: '"Roychowdhury Bari. Shyambazar lane, off Rabindra Sarani. The fourth body is Ranajit Seal, the family lawyer. Found in the central courtyard at six this morning by the retainer. No wound. No blood. Sixty-three years old with the cardiac health of a forty-year-old according to his last checkup."' },
+      { type: 'd', text: '"I know the house," Subir said.' },
+      { type: 'd', text: '"I know you do," said Commissioner Roy. "That\'s why I\'m calling."' },
+      { type: 'p', text: "He hung up. Subir sat with the dead phone in his hand and the cold tea on the railing and the fog doing what fog does, which is occupy all available space without announcing itself." },
+      { type: 'p', text: "Riya Bose had been twenty-seven years old. She had worked in a mill owned by a man whose name appeared in three separate Roychowdhury family documents that Subir had once held in his hands and been told, very quietly and very clearly, to put back in the box and forget." },
+      { type: 'p', text: "He had put them back. He had forgotten. He had been promoted six months later and had spent the subsequent decade telling himself that the promotion and the forgetting were not the same event." },
+      { type: 'p', text: "They were." },
+      { type: 'p', text: "He put on his shoes. He found his old CBI identification, which he kept in the drawer with his service revolver and the specific category of documents that a retired officer keeps not because they are useful but because they are a kind of penance. He put the identification in his pocket. He left the revolver. He stood at the door of his flat for a moment, in the dark, and said out loud to no one:" },
+      { type: 'ip', text: '"Four deaths. Eleven suspects. One house."' },
+      { type: 'p', text: "Then he went down into the fog." }
+    ]
+  },
+
+  chapters: [
+    {
+      num: "ONE", bengali: "Ashta Paad", english: "The Eight-Stepped Road",
+      game: "ASHTAPADA — The Vedic Race Board",
+      xp: 100, icon: "⬡",
+      badge: { id: "ashtapada", name: "Wayfinder", icon: "🔴", desc: "Completed the first circuit. The board reveals itself." },
+      completionQuote: "The board does not care where you started. It cares only whether you can complete the circuit.",
+      epigraph: { text: "The board does not care where you started. It cares only whether you can complete the circuit.", attr: "Rigveda commentary, circa 1000 BCE" },
+      paragraphs: [
+        { type: 'p', text: "Roychowdhury Bari announced itself before Subir turned the corner. It was that kind of house — the kind that precedes itself, that alters the quality of the air around it, that makes the lane feel like an antechamber. The outer wall was original, 1887, Calcutta brick gone the colour of dried blood, topped with the ornamental iron scrollwork that every great Bengali house of that era wore like a crown. The gate was rusted open at an angle that suggested it had not fully closed in years." },
+        { type: 'p', text: "He stood on the pavement and looked at it. The fog clung to the upper storeys, obscuring the roof garden that he could see had once been magnificent and was now a collapse of terracotta pots and overgrown jasmine. Two wings, clearly delineated even from outside: the East Wing showing signs of recent paint — a pale, aggressive white that looked like someone making a statement; the West Wing still in the original ochre that was peeling in long strips like sunburned skin." },
+        { type: 'p', text: "A house that could not decide what it was anymore." },
+        { type: 'p', text: "Jiten Ghosh opened the inner gate. Seventy years old, compact, wearing a white dhoti and a cardigan that may have been manufactured during the Indira Gandhi years. He looked at Subir the way very old retainers look at investigators — not with hostility but with the weary patience of someone who has watched this scene play out before in various configurations." },
+        { type: 'gm', text: "ASHTAPADA: The race begins. Tokens set at the starting square. The board has four waypoint-castles. You cannot skip them. You cannot reach the destination without passing through each one. The race is not about speed. It is about sequence." },
+        { type: 'd', text: '"The body has been moved?"' },
+        { type: 'd', text: '"Taken by the police van at seven. I kept photographs on my phone as you instructed." He paused. "As the Commissioner instructed, I should say."' },
+        { type: 'd', text: '"Show me where he was found."' },
+        { type: 'p', text: "The courtyard was the heart of the house, which meant it was the contested territory — neither East Wing nor West Wing, belonging technically to both and therefore to neither, which was why it had been allowed to decay the most gracefully. The original floor was a mosaic of black and white stone, its pattern unmistakably an eight-by-eight grid. Subir stopped walking." },
+        { type: 'p', text: "An Ashtapada board. The mosaic floor was a giant Ashtapada board, the sixty-four squares laid in alternating black and white marble, four larger squares at the traditional castle positions marked in a third stone — red sandstone, worn smooth." },
+        { type: 'p', text: "The lawyer had been found in the center of one of those red squares." },
+        { type: 'd', text: '"Castle position," Subir said.' },
+        { type: 'd', text: '"Sir?"' },
+        { type: 'd', text: '"Nothing. Tell me who was in the house last night."' },
+        { type: 'p', text: "Jiten recited names with the fluency of a man who keeps a permanent internal register of human whereabouts. Kalyani Roychowdhury, East Wing first floor. Her daughter-in-law Meera, East Wing ground floor. Pradip Roychowdhury, West Wing second floor. His daughter Brishti, West Wing attic room. Dr. Sutapa Sen, central suite adjacent to the courtyard. Nandan Basu had visited at nine PM and left, allegedly, at ten-thirty. The journalist Amrita Das had been in the house since yesterday afternoon, sleeping in a guest room in the West Wing that Pradip had given her." },
+        { type: 'p', text: "Eight people in the house. One dead. And Ranajit Seal — who had not been invited to stay overnight, who had no room here, who had apparently arrived after Jiten had gone to his own quarters at eleven — somehow present, dead, in the central courtyard on a red sandstone castle square at six in the morning." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Subir walked the house for the first three hours as you walk an Ashtapada board: not straight to the destination but through the required waypoints, in sequence, learning each before proceeding to the next." },
+        { type: 'p', text: "First waypoint: the physical structure. He moved through every accessible room — forty-two, the locked ones noted, the patterns of habitation read like a text. East Wing smelled of incense and old saris and a particular brand of Darjeeling tea that costs more than a day's wages. West Wing smelled of fresh paint and construction dust and a cologne that had no business being worn inside a heritage building. The central areas — the courtyard, the connecting corridors, the grand staircase with its iron bannister gone completely orange with rust — smelled of the house itself, which is to say of time, of layered decades, of the specific melancholy of things that were once magnificent and have been allowed to become merely old." },
+        { type: 'p', text: "Second waypoint: the people. He met them in the sequence the house imposed, starting with whoever came to him rather than going to them, because the order in which people choose to make themselves known to an investigator is itself information." },
+        { type: 'p', text: "Brishti came first. Twenty-four, architecture student, carrying a rolled tube of plans under her arm with the casualness of someone who had forgotten it was there. She had her father's eyes and her great-grandmother's posture — Subir knew this because the portrait of Kalyani's grandmother hung at the top of the main staircase and the resemblance was striking enough to function as a kind of haunting." },
+        { type: 'd', text: '"You\'re the investigator?" she said, without visible anxiety.' },
+        { type: 'd', text: '"I\'m retired," Subir said. "I\'m just looking around."' },
+        { type: 'd', text: '"In this house," she said, "everyone who\'s just looking around finds something they weren\'t meant to." She considered him. "Ranajit-da had something in that briefcase that both sides of this family would do a great deal to control. He was going to open it this week. He\'d been saying so for a month."' },
+        { type: 'd', text: '"What was in it?"' },
+        { type: 'd', text: '"If I knew that, I wouldn\'t need you to find out." She turned to go. Paused. "The mosaic in the courtyard is original 1887. Our great-great-grandfather had it commissioned because he played Ashtapada every evening in the courtyard with his household. He believed the game taught a man the shape of his own fate." A beat. "Ranajit-da was found on square forty-nine. That was his favourite castle. He\'d sit there in the evenings with a cup of tea sometimes. Everyone knew it."' },
+        { type: 'p', text: "Everyone knew it." },
+        { type: 'p', text: "Which meant anyone who wanted to find him there would know where to look." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Third waypoint: the document. By noon, Subir had found it — not in the briefcase, which had been taken by the police and was being treated as evidence, but in a place the police had not thought to look because it required knowing something about the house." },
+        { type: 'p', text: "Behind the portrait of the great-grandmother, on the back of the canvas, folded into a small square and taped with the kind of care that suggests permanence of concealment rather than temporary hiding: a single typed page, dated eleven days ago, bearing Ranajit Seal's signature and the heading: FINAL AMENDED TESTAMENT, ROYCHOWDHURY ESTATE." },
+        { type: 'p', text: "Subir read it in the dim corridor light. Read it again. Folded it carefully. Put it inside his jacket." },
+        { type: 'p', text: "The estate — the entire estate, both wings, the land, the property — had been left to neither Kalyani nor Pradip." },
+        { type: 'p', text: "It had been left to Brishti." },
+        { type: 'p', text: "The granddaughter. The one who moved between both wings freely. The one with the architectural plans. The one who had found him first, this morning, and had told him about the castle squares." },
+        { type: 'gm', text: "ASHTAPADA: The fourth castle reached. The circuit begins to reveal itself. The pieces are not racing against each other. They are racing against their own avoidance of the truth." }
+      ]
+    },
+    {
+      num: "TWO", bengali: "Chatur Sena", english: "The Four-Limbed Army",
+      game: "CHATURANGA — The Origin of Chess",
+      xp: 110, icon: "♟",
+      badge: { id: "chaturanga", name: "Piece Reader", icon: "♟", desc: "You see the piece behind the person." },
+      completionQuote: "Know the value of each piece on the board.",
+      epigraph: { text: "Know the value of each piece on the board. The infantry's life is worth less than the king's only in the game. In the house, it is the infantry who sees everything.", attr: "Kautilya, Arthashastra" },
+      paragraphs: [
+        { type: 'p', text: "Kalyani Roychowdhury received him in the East Wing drawing room at twelve-thirty precisely, which told him she had been informed of the appointment and had treated it as one. She sat in a high-backed chair that had been placed at a very specific distance from the door — far enough to require him to walk the full length of the room before speaking to her, close enough to the window that she was backlit, her face in partial shadow, his face in full light." },
+        { type: 'p', text: "She had positioned herself like a Raja at the center of the board." },
+        { type: 'gm', text: "CHATURANGA: Each piece moves according to its nature and cannot be asked to move otherwise. The Raja does not advance into the field. The Mantri counsels from proximity. The Gaja crashes through lines. The Ashva leaps obstacles. The Ratha covers distance. The Padati absorbs contact. Know which piece you are dealing with before you speak." },
+        { type: 'd', text: '"You were Debabrata\'s man," she said. Not a greeting. An evaluation.' },
+        { type: 'd', text: '"I was my own man," Subir said. "I\'m retired now."' },
+        { type: 'd', text: '"Retired men don\'t come to houses at seven in the morning at the Commissioner\'s request unless they have a reason that precedes the request." She folded her hands. "What do you know about my family, Mr. Mitra?"' },
+        { type: 'p', text: "He told her some of it. Not about the documents from 2018. Not about Riya Bose. He told her the public architecture of what he knew: the property dispute, the three previous deaths, the fact that Ranajit Seal had been the one man whose knowledge could have resolved the estate question in either direction." },
+        { type: 'p', text: "She listened with absolute stillness. This was the Raja's gift: perfect stillness as a form of power. You could not read a still face. You could not extract information from absence of movement." },
+        { type: 'd', text: '"Ranajit had served this family for thirty years," she said finally. "He knew where everything was. Every asset. Every liability." A pause. "Every mistake."' },
+        { type: 'd', text: '"Every mistake," Subir repeated.' },
+        { type: 'd', text: '"My son Arko was the first to die in this house. Fourteen months ago. Cardiac arrest, they said, at thirty-eight years old with a heart that his own doctor called exceptional." Her voice remained completely level. "Arko had discovered something about the house. About its history. He had been spending time in the basement archive, reading the original estate records going back to 1887. He told me he had found something disturbing. He died before he could tell me what."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "The afternoon moved through the house in the particular way Kolkata afternoons move through old houses — slowly, with heat pressing down on the upper rooms while the lower rooms stayed cave-cool, the sounds of the city muffled by thick brick walls into something abstract and distant." },
+        { type: 'p', text: "Subir interviewed them in sequence, and each interview moved the way a Chaturanga piece moves: according to its nature, constrained by its particular logic." },
+        { type: 'p', text: "Pradip was the Gaja — the elephant. He crashed through the conversation with direct force, establishing territory immediately, making his position known before Subir had framed a question. He had been in his room all night. He could prove it. His phone showed he'd been streaming something until two in the morning. He had no reason to kill Ranajit Seal because Ranajit Seal had — he paused here, recalibrated, said instead — had been trying to negotiate a fair settlement." },
+        { type: 'p', text: "The pause before the recalibration contained a sentence. Subir noted it." },
+        { type: 'p', text: "Dr. Sutapa Sen moved like the Mantri — close, careful, one square at a time. She had been awake when the body was found, she said, because she is always awake early; she is a scholar and scholars keep strange hours; she had been in her room and had heard nothing. She said this in the tone of someone who is being truthful about the facts while allowing the implications to land where they would. She knew things. She was choosing what to offer and when." },
+        { type: 'd', text: '"Your book," Subir said. "On Bengali aristocratic games."' },
+        { type: 'd', text: '"Seven years of research," she said. "This house alone accounts for two chapters. The Roychowdhury family maintained one of the most complete collections of pre-Mughal game boards in private hands. Twelve pieces, eleven of which are accounted for." She let that hang.' },
+        { type: 'd', text: '"Eleven of twelve."' },
+        { type: 'd', text: '"The twelfth is an Ashtapada board, original ivory, circa 1200 CE. Valued at approximately forty lakh rupees to the right collector. It was listed in the 1947 estate inventory. It is not listed in the 2019 audit." She smiled with the precision of someone releasing information they have been holding for exactly the right moment. "Someone in this house has it. Or knows where it went."' },
+        { type: 'p', text: "The Ashva leaped: Amrita Das, the journalist, who had the cavalry's quality of appearing suddenly from angles you hadn't watched. She found Subir in the corridor outside Kalyani's drawing room and walked beside him without introduction." },
+        { type: 'd', text: '"I know who you are," she said. "I covered the Riya Bose case. In 2015, before it got buried."' },
+        { type: 'p', text: "Subir kept walking." },
+        { type: 'd', text: '"I know you closed the file. I also know it wasn\'t your choice." She matched his pace easily. "Pradip Roychowdhury\'s construction company owned the mill. That\'s why the file was closed. That\'s the thing nobody printed."' },
+        { type: 'p', text: "He stopped." },
+        { type: 'd', text: '"Why are you telling me this?"' },
+        { type: 'd', text: '"Because someone is dying in this house once every few months and the connection to the Riya Bose file is not coincidental and you\'re the only person with enough history here to see the full board." She pressed a USB drive into his hand. "Everything I have. Use it how you need to. Just —" she glanced down the corridor, "don\'t let them bury this one."' },
+        { type: 'gm', text: "CHATURANGA: The Padati — the infantry — has reached the far side of the board and must transform. The foot soldier who completes the full crossing becomes the Mantri. The most powerful piece on the board was once the most expendable. The journalist is no longer the cavalry. She is becoming the queen." }
+      ]
+    },
+    {
+      num: "THREE", bengali: "Bagh O Chhagol", english: "The Tiger and the Goat",
+      game: "AADU PULI AATAM — Asymmetric Hunt",
+      xp: 120, icon: "🐯",
+      badge: { id: "aadu", name: "Encircler", icon: "🐐", desc: "You understand that surrounding is stronger than striking." },
+      completionQuote: "The goat wins not by becoming a tiger, but by making the tiger's nature irrelevant.",
+      epigraph: { text: "The tiger knows it is stronger. The goat knows it is more numerous. The board knows neither of them is right.", attr: "Tamil proverb" },
+      paragraphs: [
+        { type: 'p', text: "Meera Bose — Meera Roychowdhury now, legally, though she never used the surname — had not left the house since her husband Arko's death fourteen months ago. This was stated as fact by everyone in the building with a quality of absolute normalcy, as if a young widow simply not going outside for over a year was an unremarkable feature of contemporary Kolkata life rather than a warning sign large enough to read from a moving vehicle on Rabindra Sarani." },
+        { type: 'p', text: "She received Subir in the East Wing ground floor room she had made entirely her own: stripped of the family's accumulated objects, the walls bare, the floor bare, a single mattress, a folding table, a laptop, and in the corner, so incongruous it stopped his eye completely, a Aadu Puli Aatam board." },
+        { type: 'p', text: "Geometric lattice, star-shaped, scratched into what appeared to be a piece of reclaimed wood. Three metal tigers. Fifteen small white stones." },
+        { type: 'gm', text: "AADU PULI AATAM: The tiger has three against fifteen. Brute asymmetry. The tiger wins by eating five. The goat wins by surrounding all three. The game's first lesson: the predator and the prey are not playing the same game. They share a board. They do not share an objective." },
+        { type: 'p', text: "Meera was thirty-eight years old and had the quality of someone who had been very beautiful once and had decided, at some specific moment, to stop performing that beauty. Her hair was cut short without style. Her clothes were the clothes of function. But her eyes were the most watchful eyes in a house full of watchful people." },
+        { type: 'd', text: '"Arko showed you that," she said, nodding at the board he was looking at, before he could frame a question. "He found it in the basement archive. Brought it up three weeks before he died."' },
+        { type: 'd', text: '"He was interested in the games."' },
+        { type: 'd', text: '"He was interested in what the games meant. There\'s a difference." She sat on the mattress, pulled her knees up. "He said this house was a Bagh Chal board. Three tigers, many goats. He said the tigers had been eating for a hundred and thirty years and nobody had ever put enough goats in the right positions to stop them."' },
+        { type: 'd', text: '"Who were the tigers?"' },
+        { type: 'd', text: '"In 1887: the zamindars. In 1947: the politicians who bought the zamindars\' protection. Now?" She looked at the board. "The construction interest that wants the land. The old family money that wants to preserve the status. And the one in the middle who profits from the fight between the other two."' },
+        { type: 'd', text: '"Three tigers," Subir said.' },
+        { type: 'd', text: '"Pradip. Kalyani. And someone none of us can see clearly. Someone who benefits from the deaths staying as cardiac anomalies rather than murders."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "He asked her about the night of Ranajit Seal's death. She had been awake, she said — she is often awake; the house makes noises at night that she has learned to catalogue. She had heard footsteps in the courtyard at approximately two in the morning. Not unusual: Ranajit had a key to the courtyard gate and sometimes came late when he had documents to review in privacy. She had heard voices — low, not distinguishable. She had not looked out." },
+        { type: 'd', text: '"Why not?"' },
+        { type: 'd', text: '"Because in this house, when you look at things that are happening at two in the morning, you become the next person who had a cardiac event."' },
+        { type: 'p', text: "She said this without drama, without self-pity, with the flatness of a woman who has done the risk calculation and arrived at an answer she can live with." },
+        { type: 'p', text: "Subir looked at the Bagh Chal board." },
+        { type: 'p', text: "Fifteen goats. Three tigers. The goats win by encirclement — by placing themselves, one at a time, in positions that limit the tigers' movement until the tigers are trapped and cannot hunt. It requires patience. It requires willingness to lose some goats along the way. It requires understanding that individual sacrifice serves collective constraint." },
+        { type: 'p', text: "Meera had been placing herself for fourteen months." },
+        { type: 'd', text: '"You\'re not hiding," he said. "You\'re positioning."' },
+        { type: 'p', text: "She looked at him with the expression of someone who has been waiting for the right person to see the correct thing." },
+        { type: 'd', text: '"Arko found a ledger in the archive. 1987 to 1997. Ten years of payments. From the Roychowdhury estate to a man who was a known contract physician — a doctor who signed death certificates for people who needed to not have been murdered." She reached under the mattress, produced a thin photocopied sheaf. "I found it after he died. He had already made copies." She handed it to Subir. "The last name in the ledger. Riya Bose. 2015."' },
+        { type: 'p', text: "The room went very still." },
+        { type: 'gm', text: "AADU PULI AATAM: The goat player's fifteenth piece placed. The final node. The tigers cannot move. The board is finished. The goat wins not by becoming a tiger, but by making the tiger's nature irrelevant." }
+      ]
+    },
+    {
+      num: "FOUR", bengali: "Shunno Theke Ashto", english: "From Zero to Eight",
+      game: "CHOWKA BARA — The Sacred Race",
+      xp: 125, icon: "◎",
+      badge: { id: "chowka", name: "The Empty Throw", icon: "🎲", desc: "You found the score hidden inside zero." },
+      completionQuote: "The empty hand holds the fullest throw.",
+      epigraph: { text: "When all four shells fall face-down, the score is not zero. It is eight. The empty hand holds the fullest throw. This is not mysticism. This is the rule.", attr: "Karnataka folk commentary" },
+      paragraphs: [
+        { type: 'p', text: "The Coffee House on College Street has been open since 1942 and has, in that time, resolved and failed to resolve approximately equal numbers of the great questions of Bengali intellectual life. It smells of coffee and argument and the specific variety of cigarette smoke that clings to conversations that have been going on for decades. The marble tables are stained with rings from a thousand cups. The ceiling fans turn with the unhurried confidence of fixtures that have outlasted every ideology that was ever debated beneath them." },
+        { type: 'p', text: "Subir had called Dr. Sutapa Sen outside the house for this conversation specifically because outside the house she would be a different person. Inside Roychowdhury Bari, she was the resident scholar, the neutral observer, the piece on the board that belongs to no army. Outside it, at a corner table in the Coffee House with two cups of the particular dark roast that this establishment has been serving unchanged since before either of them was born, she was a woman who knew things and had been waiting for someone worth telling." },
+        { type: 'gm', text: "CHOWKA BARA: Four cowrie shells thrown. The scoring is non-linear, deliberately counterintuitive. Zero face-up scores eight — the maximum. The game's entire philosophy embedded in a single rule: the conventional calculus does not apply here. What looks like nothing is everything. Recalibrate." },
+        { type: 'd', text: '"The missing game board," Subir said.' },
+        { type: 'd', text: '"The twelfth piece. The ivory Ashtapada." She wrapped both hands around her cup. "I have been trying to find it for three years. Not because of its monetary value — though forty lakhs is not nothing — but because of what was hidden inside it."' },
+        { type: 'd', text: '"Inside it."' },
+        { type: 'd', text: '"It was a commission piece, 1200 CE, Pala period. The craftsman built a cavity into the base — this was known, it\'s documented in a 1923 correspondence between the then-patriarch and a Calcutta antiquities dealer. The cavity contained the original property deed for the land the house stands on. Not the 1887 registered deed — the original. From before the British formalized the land registry. A document that would establish the true legal lineage of the property in a way that the court dispute cannot currently resolve." She looked at him steadily. "Whoever has the board has the deed. Whoever has the deed owns the house. Not in dispute. Not in arbitration. Completely and conclusively."' },
+        { type: 'p', text: "The fan above them turned. On the next table, two professors argued about something in the clipped, affectionate way of people who have been arguing the same points for thirty years and find it sustaining rather than exhausting." },
+        { type: 'd', text: '"Who knows this?"' },
+        { type: 'd', text: '"Ranajit Seal knew. He told me six months ago — in confidence, which I\'ve held until now. Arko Roychowdhury knew — he found the 1923 correspondence in the archive. Jiten Ghosh knows, I believe — he has been in this house for fifty years and I have never found anything about the house that Jiten did not already know." She paused. "And whoever has the board knows."' },
+        { type: 'd', text: '"Which means whoever has the board had reason to remove the people who could use the deed against them."' },
+        { type: 'd', text: '"Arko. Then two other family members who had been accessing the archive. Then Ranajit, who was the one person with legal standing to act on the deed if it surfaced."' },
+        { type: 'p', text: "Subir counted on his fingers. Four deaths. Four people who knew or were close to knowing. The pattern was not subtle. The pattern was the statement of someone who had stopped caring whether the pattern was seen because they believed the pattern was untouchable." },
+        { type: 'd', text: '"The physician. The one who signed the certificates."' },
+        { type: 'd', text: '"Dr. Prosenjit Haldar. Retired. Lives in Dum Dum." She reached into her bag, slid a card across the table. "I anticipated this question."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "He called Haldar from the street outside the Coffee House, standing in the College Street crowd with second-hand books on one side and a garland seller on the other and the particular noise of Kolkata in the afternoon pressing in from every direction." },
+        { type: 'p', text: "The phone rang eleven times. Then:" },
+        { type: 'd', text: '"Hello."' },
+        { type: 'd', text: '"Dr. Haldar. My name is Subir Mitra. I was with the CBI. I\'m calling about the Roychowdhury estate."' },
+        { type: 'p', text: "A pause long enough to contain a decision being made." },
+        { type: 'd', text: '"I\'ve been expecting this call for eight years," Haldar said. "I expected it sooner, honestly. Come to Dum Dum. I\'ll make tea."' },
+        { type: 'p', text: "The zero throw. The shells landing face-down, all of them, the apparent nothing that the rules of the game convert into the highest score. Haldar had been the zero: invisible, apparently spent, ruled out of the calculation. About to score eight." },
+        { type: 'gm', text: "CHOWKA BARA: A player lands on a safe square. The token cannot be captured here. The board acknowledges the difference between vulnerable advance and protected position. Some moves are not progress. They are sanctuary." }
+      ]
+    },
+    {
+      num: "FIVE", bengali: "Saap O Siri", english: "The Snake and the Ladder",
+      game: "MOKSHA PATAM — The Original Liberation Game",
+      xp: 130, icon: "🐍",
+      badge: { id: "moksha", name: "Square 99 Survivor", icon: "🪜", desc: "You looked at your own snake and did not flinch." },
+      completionQuote: "The snake at ninety-nine is not the game's cruelty. It is the game's insistence on honesty.",
+      epigraph: { text: "The snake at ninety-nine is not the game's cruelty. It is the game's insistence on honesty. You cannot reach liberation carrying what you have not examined.", attr: "Dnyaneshwar, 13th century" },
+      paragraphs: [
+        { type: 'p', text: "Dr. Prosenjit Haldar's house in Dum Dum was the house of a man who had made a great deal of money, spent none of it on making himself comfortable, and had lived for the past eight years in a state of managed guilt that had transformed into something more like waiting. The walls were bare. The furniture was sparse. On the table in the front room, positioned with the deliberateness of an object that has been placed and replaced many times over years: a Moksha Patam board. Hand-drawn on paper, the virtues on the ladders written in Bengali, the vices at the snakes' heads in a hand that trembled slightly." },
+        { type: 'p', text: "He had made it himself. Subir understood this immediately. He had made it himself and he looked at it every day." },
+        { type: 'gm', text: "MOKSHA PATAM: The board is a moral curriculum. Every ladder is a virtue. Every snake is a vice. The player does not choose their throw. They choose how to live between throws. The board does not punish — it reflects. The snake at the top of the board is not placed to be cruel. It is placed because the board knows that proximity to liberation is when the most dangerous falls occur." },
+        { type: 'd', text: '"Sit," Haldar said. "Tea is coming."' },
+        { type: 'p', text: "He was sixty-eight, heavy, with the complexion of someone whose sleep had been bad for a very long time. He sat across from Subir and looked at the board between them and said:" },
+        { type: 'd', text: '"I signed seven certificates for the Roychowdhury family. Between 1989 and 2015. Natural causes. Cardiac events. All of them. All of them were people who had become inconvenient to the family\'s financial interests or the interests of the people who protected the family\'s financial interests."' },
+        { type: 'd', text: '"Seven."' },
+        { type: 'd', text: '"The number becomes harder to say each year, not easier." He touched the edge of the board. "I started this after Riya Bose. She was the last one. After her I stopped. I told them I was done. I retired — genuinely — and I made this board and I have been sitting at Lobha every day since. Greed. The snake that starts at square fifty-two. I keep landing on it."' },
+        { type: 'd', text: '"They paid you."' },
+        { type: 'd', text: '"Very well. Long enough that the money is gone and the payments feel theoretical and what remains is the board." He looked up. "You were the investigator who closed the Riya Bose case. I know that. I also know you were ordered to close it. I have the documentation."' },
+        { type: 'p', text: "Subir sat with this." },
+        { type: 'd', text: '"Why did you keep documentation?"' },
+        { type: 'd', text: '"Because Lobha sends you back to square four. But Viveka — discernment, ladder at square thirty-two — Viveka\'s ladder takes you forward forty-one squares at once. I kept it because I knew that one day someone would come and ask, and that moment would be the ladder or the snake, and I had to be ready to choose which one I took."' },
+        { type: 'p', text: "He produced a folder from under the table. Thick, rubber-banded, organised with a care that suggested it had been maintained with attention over years." },
+        { type: 'd', text: '"Everything. Names. Dates. The payments. The original diagnoses that contradicted the certificates I signed. The instructions I received — always verbally, but I recorded them. Audio files on a drive inside the folder." He pushed it across. "And the four recent deaths — the current Taker, the person continuing this now — I was approached again. This time I refused. Two months ago. They found someone else."' },
+        { type: 'd', text: '"Who approached you?"' },
+        { type: 'p', text: "He said a name." },
+        { type: 'p', text: "Subir had not seen this coming, which was the first time in this investigation that something had genuinely surprised him, and the surprise was the particular quality of surprise you feel when a piece you identified as Padati — infantry, expendable, low-value — turns over at the far end of the board and becomes the most powerful piece in play." },
+        { type: 'gm', text: "MOKSHA PATAM: Square ninety-seven. The player is almost there. Liberation is one good throw away. And then the snake. Back to square five. The board is not finished with you yet." }
+      ]
+    },
+    {
+      num: "SIX", bengali: "Char Dike Chaal", english: "Movement in Four Directions",
+      game: "PACHISI — The Royal Game",
+      xp: 135, icon: "✚",
+      badge: { id: "pachisi", name: "The Return", icon: "🏠", desc: "You found the center again after the longest circuit." },
+      completionQuote: "The center belongs to no one. It is the place every piece must leave and every piece must return to.",
+      epigraph: { text: "The center of the board belongs to no one. It is the place every piece must leave and every piece must return to. The game is not about the journey. It is about whether you can come home.", attr: "Akbar's court chronicles" },
+      paragraphs: [
+        { type: 'p', text: "The name Haldar had given him was Jiten Ghosh." },
+        { type: 'p', text: "The retainer. Seventy years old. Fifty years in the house. Loyal, everyone said, to the house rather than to any branch of the family. The infantry piece. The one who opened gates and made tea and held no opinion that anyone thought worth asking for." },
+        { type: 'p', text: "The one who had been in the house for every single one of the deaths." },
+        { type: 'p', text: "Subir came back to Roychowdhury Bari at dusk, when the light came off the last of the afternoon sun and hit the ochre West Wing walls at an angle that made the peeling paint look intentional, almost beautiful. The Hooghly smell came on the evening breeze from the west, that particular combination of river water and industrial discharge and something older underneath that the river has been carrying since before any of the structures on its banks were built." },
+        { type: 'gm', text: "PACHISI: The cross-shaped board. Four arms, one center. Pieces begin at the center, circuit the arms, return to the center. The game's spatial logic: you must leave what you know to complete the circuit. You must return to what you left to win. The retainer who has spent fifty years in the center of the board: which direction has he been running?" },
+        { type: 'p', text: "Jiten was in the kitchen, which was in the oldest part of the house, the part that predated the 1887 reconstruction, the original servants' quarters that had been built into the ground floor of what became the connecting structure between the two wings. He was making the evening chai with the automaticity of someone who has made it ten thousand times and could do it dreaming." },
+        { type: 'd', text: '"I need to speak with you," Subir said.' },
+        { type: 'd', text: '"I know." He did not look up from the pot. "I have been waiting for someone to come and speak with me properly since Arko-babu died. Fourteen months. You are the first person who has looked at me as if I might know something." He poured. "Sit."' },
+        { type: 'p', text: "They sat at the kitchen table, which was old enough to have a texture, worn down at the edges by generations of elbows, and Jiten Ghosh told the story of the house the way only someone who has been present for every chapter can tell it: not as a series of events but as a continuous condition, a weather pattern, a state the house had been in since before he arrived and would be in after he was gone." },
+        { type: 'd', text: '"Haldar-babu gave you my name," Jiten said.' },
+        { type: 'd', text: '"He did."' },
+        { type: 'd', text: '"He is not wrong that I approached him. I approached him because I needed to know if they would go back to the old method. If they did, I needed to know who the next target was." He wrapped both hands around his chai. "I have been protecting this house for fifty years. That means I have protected it from outside, yes. But also from itself. From the things it does to its own people."' },
+        { type: 'd', text: '"You knew about the murders."' },
+        { type: 'd', text: '"I knew about the pattern. I did not know — I chose not to know — the specifics." His voice carried the particular flatness of a very old regret. "Arko-babu came to me two days before he died. He had found the ledger. He showed it to me. I told him to put it back and say nothing. I told him this family was too large and too old and too powerful and that he would be safer saying nothing." He looked at his hands. "He said he understood. He died three days later. I have been sitting at the center of this board ever since, unable to move in any direction, for fourteen months."' },
+        { type: 'p', text: "The Pachisi center. The charkoni. The starting and ending point. The place every piece must leave to complete its journey and return to in order to win. Jiten had been at the center for fifty years, moving pieces, maintaining the board, never completing a circuit himself." },
+        { type: 'd', text: '"Who is the current instrument?" Subir asked. "Not Haldar — who replaced him for the last four deaths?"' },
+        { type: 'p', text: "Jiten looked at the wall. On it, faded, was a calendar from 2019. He had not replaced it." },
+        { type: 'd', text: '"Nandan Basu\'s nephew is a general physician. Young, in debt, recently licensed. He has been inside this house four times in the past fourteen months for what he documented as welfare checks on the elderly inhabitants." Jiten put down his cup. "His uncle wants the land. He provides the certificates. He has done it four times. He will do it again unless someone stops him."' },
+        { type: 'd', text: '"Who is the current target?"' },
+        { type: 'd', text: '"Brishti," Jiten said. "She has the board. The ivory Ashtapada. She found it in the archive eighteen months ago. She has the deed. She is the one who cannot be controlled by either wing because she belongs to both. She is the one the will names. And she is the one they will reach for next."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Subir stood up so quickly the chair scraped back on the stone floor." },
+        { type: 'd', text: '"Where is she now?"' },
+        { type: 'd', text: '"Attic room. West Wing."' },
+        { type: 'gm', text: "PACHISI: A piece lands on the safe square. Doubled up with another piece — the only remaining protection. The board's rule: a doubled piece cannot be captured. Two tokens on the same square, same colour: a fortress. The only fortress on this board is presence. Bear witness. Be there. Be seen." }
+      ]
+    },
+    {
+      num: "SEVEN", bengali: "Niti O Shakti", english: "Statecraft and Force",
+      game: "SHATRANJ — The Persianized Chess",
+      xp: 140, icon: "♜",
+      badge: { id: "shatranj", name: "The Invisible King", icon: "♜", desc: "You understood that perfect defense is itself a form of victory." },
+      completionQuote: "Remove the dice and what remains is the human will in pure form.",
+      epigraph: { text: "Remove the dice and what remains is the human will in pure form. This is either the game's greatest achievement or its greatest presumption. The Vedic philosophers thought it the latter.", attr: "Ibn al-Nadim" },
+      paragraphs: [
+        { type: 'p', text: "The attic room of the West Wing was where Brishti Roychowdhury had built her second life. The architectural plans covered three walls — not decoration, not aspiration, but documentation. Measured drawings of the entire house, both wings, every room she had access to and several she theoretically didn't. Elevations. Cross-sections. The basement archive mapped in careful pencil. The courtyard mosaic reproduced to scale." },
+        { type: 'p', text: "She was sitting at her drawing table when Subir came through the door without knocking, and she looked up at him with the expression of someone who has been expecting the moment and is mildly surprised only by the timing." },
+        { type: 'd', text: '"Jiten told you," she said.' },
+        { type: 'd', text: '"Where is the board?"' },
+        { type: 'p', text: "She reached under the drawing table and produced it with the care of someone handling an object that is simultaneously art and evidence and inheritance. Ivory, clearly ancient, the sixty-four squares worn smooth in a way that suggested centuries of hands, four castle squares in a darker ivory that had been stained with something organic and permanent." },
+        { type: 'p', text: "And in the base: a cavity, its cover panel loose, the deed folded inside it on paper so old it had the texture of cloth." },
+        { type: 'gm', text: "SHATRANJ: No dice. Pure strategy. Every advantage must be earned by thinking. The position on the board at this moment: the key piece is exposed. The King — the document, the deed, the truth — stands in the center, protected only by the player's ability to think three moves ahead of every other player simultaneously." },
+        { type: 'd', text: '"They\'re going to come for you," Subir said.' },
+        { type: 'd', text: '"I know. I\'ve known since I found it eighteen months ago." She looked at the board. "I couldn\'t go to the police because the police had already demonstrated, in 2015, that they were available for purchase. I couldn\'t go to the courts because the court process is what Ranajit-da was navigating and he\'s dead. I couldn\'t tell either side of the family because each side is either the predator or the predator\'s ally depending on which specific question I ask." She looked at him. "I\'ve been waiting for someone to come who knew enough to walk in without announcing themselves to anyone in the house first. Someone who had a reason to be here that predated the current deaths. Someone with something personal at stake."' },
+        { type: 'd', text: '"Riya Bose," Subir said.' },
+        { type: 'd', text: '"Her name is in the ledger. The same ledger that has your name in it — not as a participant, as the investigator whose case was closed. Two names in the same file. Yours and hers. The connection is undeniable and it will form the spine of whatever prosecution comes out of this." She paused. "If one does."' },
+        { type: 'p', text: "He sat down across from her drawing table. The Shatranj board between them — the one on her wall, the architectural rendering of the house mapped like a board position, each room a square, each family member a piece, each movement through the house an advance or a retreat." },
+        { type: 'p', text: "She had been playing this game in her head for eighteen months. Alone, in this attic room, moving pieces that weren't pieces across a board that was a house, thinking three moves ahead of every other player. Pure strategy. No dice. No luck. Just the application of intelligence to a position that everyone else had given up as too complicated to resolve." },
+        { type: 'd', text: '"What do you need from me?" he asked.' },
+        { type: 'd', text: '"I need you to be here when Nandan Basu\'s nephew arrives. He\'s called for a welfare check on me for tomorrow morning. I got a message from Basu-uncle saying he was concerned about my health." She smiled without humour. "I need a witness. An official one. Someone whose presence makes the next death politically complicated."' },
+        { type: 'd', text: '"I\'m retired."' },
+        { type: 'd', text: '"You\'re here on the Commissioner\'s request. That\'s not retirement."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "He called Commissioner Roy. The conversation was short and its subtext was long: both of them knowing things that could not be said on a phone line, both of them understanding that the 2015 file was about to resurface, both of them doing the calculation of what that meant for their respective positions." },
+        { type: 'd', text: '"I need a formal reinstatement," Subir said. "Temporary. Twenty-four hours."' },
+        { type: 'd', text: '"That\'s administratively complicated."' },
+        { type: 'd', text: '"Debabrata. A twenty-four-year-old girl is going to be the fifth body in this house if I\'m not standing in the room when it happens with a badge that means something. Do the administration."' },
+        { type: 'p', text: "A pause." },
+        { type: 'd', text: '"Done," said the Commissioner. "But Subir — when this opens, the 2018 file opens with it."' },
+        { type: 'd', text: '"I know."' },
+        { type: 'd', text: '"You\'ll be implicated."' },
+        { type: 'd', text: '"I know that too."' },
+        { type: 'p', text: "He hung up. Brishti looked at him across the room." },
+        { type: 'd', text: '"You\'re going to get yourself investigated."' },
+        { type: 'd', text: '"I closed a file I should have kept open. That has a consequence." He met her eyes. "Your great-great-grandfather believed the Ashtapada board taught a man the shape of his own fate. I think he meant that the board shows you which squares you\'ve been avoiding. Eventually you have to land on them."' },
+        { type: 'gm', text: "SHATRANJ: The player sacrifices the Ratha — the most mobile piece, the one that has covered the most distance. Sacrificed not in error but in calculation. The sacrifice opens a line. The King advances." }
+      ]
+    },
+    {
+      num: "EIGHT", bengali: "Beej O Shunya", english: "Seed and Void",
+      game: "PALLANKUZHI — The Mancala",
+      xp: 140, icon: "⚬",
+      badge: { id: "pallankuzhi", name: "The Empty Cup", icon: "🪔", desc: "You learned to read what was left unsaid." },
+      completionQuote: "Every gap in the board was made by a choice.",
+      epigraph: { text: "The seed that spills past the empty cup is lost. But the cup is only empty because the previous player left it that way. Every gap in the board was made by a choice.", attr: "Tamil women's song, circa 200 BCE" },
+      paragraphs: [
+        { type: 'p', text: "The night before the welfare check, Subir could not sleep. This was not unusual — he rarely slept well — but tonight the insomnia had a specific quality: the quality of pieces falling into place in the dark, the way a complicated arrangement settles when you stop forcing it and let gravity do the final work." },
+        { type: 'p', text: "He was in the central suite that Dr. Sutapa Sen had vacated for him — she had moved to the East Wing guest room with a graciousness that suggested she had been anticipating the need for exactly this kind of reallocation. Her desk remained. On it: notes. Research. And a Pallankuzhi board, teak, beautiful, fourteen cups worn concave by decades of play." },
+        { type: 'p', text: "He sat down at it in the three o'clock dark and began to move seeds. Not playing — just moving. Scooping from one cup, sowing into the next, watching the seeds redistribute through the board's circuit." },
+        { type: 'gm', text: "PALLANKUZHI: Scoop all seeds from any cup on your side. Sow them counterclockwise, one per cup. When your last seed lands before an empty cup, collect the seeds in the cup beyond the empty one. The game's logic: pay attention to the gaps. The empty cup is not absence. It is the position that enables the capture." },
+        { type: 'p', text: "He was sowing seeds through the cups and thinking about empty cups. About the gaps in the testimony. About what each person had said and what they had declined to say and how the gap between those two things was itself a kind of information." },
+        { type: 'p', text: "Kalyani Roychowdhury had spoken freely about Arko's death and the archive and Ranajit's secrets. She had said nothing about Brishti. Her granddaughter-in-law. The woman who would inherit everything. Not one word." },
+        { type: 'p', text: "Empty cup." },
+        { type: 'p', text: "Pradip had spoken aggressively about his right to the property and the unfairness of the dispute and the court process. He had said nothing about his daughter. Not one word." },
+        { type: 'p', text: "Empty cup." },
+        { type: 'p', text: "Meera had given him the ledger and positioned herself as an ally and been entirely truthful about everything she knew. She had not mentioned that Brishti had shown her the Ashtapada board six months ago. Subir had worked this out from a comment Jiten had made and the timing of two other testimonies." },
+        { type: 'p', text: "Empty cup. Different kind: not concealment but protection." },
+        { type: 'p', text: "He sowed seeds and thought about the Riya Bose file." },
+        { type: 'p', text: "He had been the last investigator. The case had come to him after two previous officers had, as the official record put it, determined the case did not meet the threshold for further investigation. He had looked at the file and seen immediately that it did meet the threshold and had significantly exceeded it. He had begun the work. He had found the mill records. He had found the name — Pradip Roychowdhury's company, at that time a smaller operation, earlier in its trajectory toward the scale it now occupied." },
+        { type: 'p', text: "He had been called in by his then-superior and told, in the specific language used for these conversations, that the case had been evaluated at a senior level and found to be a personal health matter without criminal implication." },
+        { type: 'p', text: "He had said: I understand." },
+        { type: 'p', text: "He had put the file back." },
+        { type: 'p', text: "He had been promoted six months later." },
+        { type: 'p', text: "The seeds moved through the cups. Scoop. Sow. The last seed. The empty cup. The capture." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "What he had never examined, in four years of retirement and afternoon tea on the Ballygunge balcony, was the moment between understanding and compliance. The moment when he had held the file and known what it contained and known what the instruction meant and chosen to comply. That moment. Not the instruction — the instruction was external, it was the system, it was the thing he could blame. His own moment. His own choice." },
+        { type: 'p', text: "Empty cup. The void in the center of the circuit. The gap that is not absence but position." },
+        { type: 'p', text: "He had complied because he had wanted the promotion. That was the complete truth, reduced to its smallest accurate form. He had wanted the next grade, the better posting, the pension increment. He had wanted these things more than he had wanted Riya Bose to become a person instead of a file." },
+        { type: 'p', text: "The seeds moved. The board received them." },
+        { type: 'p', text: "He had been sitting at the snake's head on square ninety-seven for four years, counting it as retirement." },
+        { type: 'p', text: "It was not retirement. It was the board waiting for him to take his turn." },
+        { type: 'gm', text: "PALLANKUZHI: Final capture. The majority of seeds on one side. The mathematics of the board resolves itself without drama. No fanfare. Just the counting. The seeds are what they are. The cups are what they are. The game ends when it ends and the total is the total." }
+      ]
+    },
+    {
+      num: "NINE", bengali: "Jomi Dakhol", english: "The Annexation of Ground",
+      game: "SOLAH SEEDHI — The Territorial Game",
+      xp: 145, icon: "⬛",
+      badge: { id: "solah", name: "Center Held", icon: "🗺", desc: "You held the center when everything at the edges collapsed." },
+      completionQuote: "The territory is not won in a single battle. It is won by the accumulation of small, correct positions.",
+      epigraph: { text: "The territory is not won in a single battle. It is won by the accumulation of small, correct positions held with patience until the opponent has nowhere left to stand.", attr: "Temple inscription, Thanjavur" },
+      paragraphs: [
+        { type: 'p', text: "Nandan Basu's nephew arrived at nine-fifteen in the morning. He was twenty-nine years old and he was frightened before he came through the gate, which Subir clocked from the first-floor window before coming downstairs. A frightened instrument is a compromised instrument. Someone had told him to come. He had not chosen to come. He was the piece being moved, not the player making the move." },
+        { type: 'p', text: "Subir was standing in the courtyard when he entered. Fully reinstated, identification visible, standing on the Ashtapada mosaic in the morning light with the specific quality of non-movement that a career investigator develops: the stillness that communicates that you are not going anywhere and you have been here longer than he has and you will be here after he is gone." },
+        { type: 'gm', text: "SOLAH SEEDHI: Sixteen pieces per side. The board is a territorial map. Capture requires flanking — two pieces on either side of an opponent along a line. A single piece in the open can be taken. A piece with support cannot. The game is about creating support structures before the opponent can flank you." },
+        { type: 'd', text: '"Dr. Chanda," Subir said. He had the name from Jiten. "I\'m Deputy Director Subir Mitra, CBI. Reinstated as of yesterday. You were called to perform a welfare check on Brishti Roychowdhury."' },
+        { type: 'p', text: "The doctor stopped walking. He was young enough that his face had not yet learned to conceal things efficiently. Subir could see the calculation happening in real time." },
+        { type: 'd', text: '"I was asked by — by a family member —"' },
+        { type: 'd', text: '"By Nandan Basu, who is not a family member but a neighbour who has a financial interest in this property." Subir kept his voice entirely level. "I need you to understand your legal position very clearly before you take another step into this building. The four previous certificates you signed under Dr. Haldar\'s supervision are being reviewed as part of a CBI investigation. Your participation in those reviews makes you a witness at minimum and a suspect at maximum depending on the degree of your knowledge and consent."' },
+        { type: 'p', text: "The young man had gone quite pale." },
+        { type: 'd', text: '"I didn\'t know — I wasn\'t told —"' },
+        { type: 'd', text: '"What you knew and when you knew it is exactly what the investigation will determine. What I am asking you now is whether you would like to be the person who cooperates fully from the beginning or the person who tried to complete a fifth certificate on the morning of the investigation." Subir paused. "There is only one correct answer to this question."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "The next three hours were the kind of work Subir had been good at before the Riya Bose file and good at again now: the methodical construction of an evidential position that could not be outflanked. He had Dr. Chanda's full cooperation and testimony within forty minutes. He had Haldar's recorded documentation. He had Meera's ledger copies. He had Amrita Das's research file with the connections between the Roychowdhury construction interests and three separate political protection structures spanning thirty years." },
+        { type: 'p', text: "He had Brishti's deed." },
+        { type: 'p', text: "He had Jiten's testimony, which was the most complete single account of the house's history in living memory, delivered in the kitchen over two hours with the careful precision of a man who has been composing this statement in his head for fourteen months." },
+        { type: 'p', text: "He had his own statement, which he wrote last and which was the hardest to write and the most important to get right. Two pages. The 2018 file. The instruction. The compliance. The promotion. Four years on a Ballygunge balcony. The specific, exact, reduced-to-its-smallest-accurate-form account of what he had done and why and what it had meant for Riya Bose and what it should mean for him." },
+        { type: 'p', text: "He filed it at two in the afternoon with the CBI's integrity division, copying Commissioner Roy. He sent it before he could think about not sending it." },
+        { type: 'p', text: "The territory won: not by force but by the accumulation of correctly held positions. Sixteen pieces supporting sixteen other pieces. Nobody flanked. The opponent surrounded." },
+        { type: 'gm', text: "SOLAH SEEDHI: The final position. One side's pieces occupy the center and the key nodes. The other side has nowhere to flank from. The board resolves. The territory is established." }
+      ]
+    },
+    {
+      num: "TEN", bengali: "Ekla Cholo Na", english: "Do Not Walk Alone",
+      game: "DADU — The Community Crossing",
+      xp: 150, icon: "🧵",
+      badge: { id: "dadu", name: "The Crossing", icon: "🤝", desc: "You discovered that the only undefeatable move is community." },
+      completionQuote: "The cloth board is the community. The community is the board.",
+      epigraph: { text: "The cloth board is handmade. Every thread was placed by a hand that understood that the crossing is not possible alone. The board is the community. The community is the board.", attr: "Bohra saying" },
+      paragraphs: [
+        { type: 'p', text: "Pradip Roychowdhury was arrested at four-fifteen PM at the West Wing entrance, which meant he walked out through the gate he had been using for three years to enter and exit his portion of the house and met two CBI officers and a Kolkata Police inspector on the other side of it. He did not go quietly — this was not a surprise; he was a Gaja, an elephant, he crashed through all situations as a matter of character — but he went." },
+        { type: 'p', text: "Nandan Basu was taken from his house on the north side of the shared wall ninety minutes later." },
+        { type: 'p', text: "Dr. Chanda was in the CBI offices giving a recorded statement." },
+        { type: 'p', text: "Haldar had already given his." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "What happened in the house that evening was not something Subir had planned for or expected. It was the thing that happens when a long tension is released: people come out of their rooms." },
+        { type: 'gm', text: "DADU: The team game. Up to fourteen players, two sides, the objective to cross all pieces to the other side of the cloth board. The crossing requires coordination, timing, the willingness to wait for your teammates rather than sprint alone. The cloth board is handmade. It folds. It can be packed away. It can be taken home." },
+        { type: 'p', text: "Kalyani Roychowdhury came down from the East Wing first floor for the first time since Arko's death. She walked across the courtyard — the Ashtapada mosaic, the castle squares, the sixty-four tiles that her great-great-grandfather had commissioned for his evening game — and she sat in the courtyard on the stone bench and she did not speak, but she sat, which was its own kind of statement." },
+        { type: 'p', text: "Meera came out of the ground floor room. She stood in the doorway for a moment, looking at the open air of the courtyard, and then she walked to where Kalyani was sitting and she sat beside her. Not touching. Not speaking. The particular communication of two people who have been in the same house and the same grief for the same length of time and have not yet had the occasion to sit together with it." },
+        { type: 'p', text: "Brishti came down from the attic with the Ashtapada board under her arm. She set it on the courtyard bench between Kalyani and herself and opened it, and the cavity in the base faced upward, and the deed was there, and Kalyani looked at it for a long time." },
+        { type: 'd', text: '"Arko found this," Kalyani said.' },
+        { type: 'd', text: '"Yes," said Brishti.' },
+        { type: 'd', text: '"And it goes to you."' },
+        { type: 'd', text: '"To the house," Brishti said. "The deed establishes the house as a single unified property. It can\'t be divided. It can\'t be sold without unanimous consent of all family members. It was written that way in 1887 specifically to prevent exactly what has been happening for eleven years." She paused. "My plans — the drawings upstairs — are for a restoration. Both wings. The whole house. There\'s a heritage grant available. I applied for it six months ago under both family names."' },
+        { type: 'p', text: "Kalyani was quiet for a very long time." },
+        { type: 'd', text: '"You applied under both names."' },
+        { type: 'd', text: '"I\'m from both sides," Brishti said. "That\'s always been the thing nobody could figure out how to use."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Dr. Sutapa Sen came into the courtyard from the central suite. She was carrying her research notes and she sat on the far bench and said nothing and looked at the three generations of Roychowdhury women on the other bench with the expression of a woman who has been waiting to witness this specific moment for three years of a seven-year research project." },
+        { type: 'p', text: "Jiten made tea. He brought it out on a tray to the courtyard — five cups, because he had seen Amrita Das come through the gate with her camera and had added a cup for her without being asked — and he set it on the mosaic floor between everyone and said nothing and sat on the step at the courtyard entrance, which was the position he had occupied in this house for fifty years." },
+        { type: 'p', text: "The house held all of them. Held them together, in the courtyard that belonged to both wings and therefore to all of them, on the board that an ancestor had laid in black and white and red sandstone in 1887 because he believed the shape of a game could teach you the shape of your fate." },
+        { type: 'p', text: "Subir stood at the courtyard entrance and watched." },
+        { type: 'p', text: "He was not part of this gathering. He was present to it. The distinction felt important." },
+        { type: 'gm', text: "DADU: All pieces have crossed. Both sides. The cloth board folds. The game is not won by one team defeating the other. The game is complete when everyone has crossed. That is the rule. That is what the rule means." }
+      ]
+    },
+    {
+      num: "ELEVEN", bengali: "Shesh Daao", english: "The Final Wager",
+      game: "LANGUR BURJA — The Symbol Dice",
+      xp: 200, icon: "♡",
+      badge: { id: "langur", name: "Heart Declared", icon: "❤️", desc: "You placed your bet on what you truly believed." },
+      completionQuote: "The bet is not a guess. The bet is a declaration.",
+      epigraph: { text: "The bet is not a guess. The bet is a declaration. What you place your conviction on in the moment before the dice fall — that is the truest thing you will say all day.", attr: "Arunachal proverb" },
+      paragraphs: [
+        { type: 'p', text: "The formal investigation took four months." },
+        { type: 'p', text: "This is not the story of those four months, which were the kind of months that institutional processes are made of: testimony and counter-testimony, document verification, the retrieval and reinstatement of the 2015 Riya Bose file under its proper classification as an unsolved homicide linked to a pattern of corporate-protected killings spanning three decades." },
+        { type: 'p', text: "The story of Roychowdhury Bari ends on a Tuesday evening in January, four months after the night Subir Mitra came through the gate in the fog." },
+        { type: 'gm', text: "LANGUR BURJA: Six dice. Six symbols. No board. No pieces. No movement. Pure declaration. You choose your symbol. You make your bet. The dice fall. The universe responds. The game's entire philosophy in two steps: choose what you believe, then find out if the world confirms it." },
+        { type: 'p', text: "He was called to give testimony before the CBI's internal review board on a Tuesday at two in the afternoon. The building was in Salt Lake, one of those glass-and-concrete government offices that have no memory in their walls — built recently, functional, the kind of architecture that processes things rather than holding them." },
+        { type: 'p', text: "He sat in the waiting area outside the review room and thought about symbols." },
+        { type: 'p', text: "The Langur Burja symbols: Club, Diamond, Spade, Heart, Flag, Face. Six faces of the possible. In the old northeastern tradition, you didn't guess — you declared. You looked at the six options and you said: this is what I believe the world will confirm. The dice might disagree. The dice were entitled to disagree. But the declaration was yours and it was prior to the result and it was true regardless of whether the dice confirmed it." },
+        { type: 'p', text: "What did he believe?" },
+        { type: 'p', text: "He believed that Riya Bose had deserved better than to become a file that was put back in a box. He believed that he had known this at the time and had chosen advancement over justice and that this was a specific, personal, non-transferable failure of character. He believed that four years of tea on a balcony was not penance but avoidance. He believed that the difference between a system that worked and a system that failed was exactly and only the number of people inside it who chose, in the specific moment between understanding and action, to act." },
+        { type: 'p', text: "He believed he was one person and that one person was not enough to fix what was broken but was exactly enough to refuse to participate in keeping it broken." },
+        { type: 'p', text: "He declared: Heart." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "The testimony took three hours. He told everything. The 2018 instruction. The compliance. The promotion. The four years. He named his then-superior, who had died in 2022 and could not be charged but whose role was on the record now, permanent, a part of the file that would not be put back in any box." },
+        { type: 'p', text: "He was formally censured. His pension was reduced by fifteen percent. He accepted both." },
+        { type: 'p', text: "Outside the Salt Lake office, in the January evening that carried the first suggestion of the cold that would settle properly in February, he called Brishti Roychowdhury." },
+        { type: 'd', text: '"The hearing\'s done," he said.' },
+        { type: 'd', text: '"How did it go?"' },
+        { type: 'd', text: '"As it should have."' },
+        { type: 'd', text: '"Are you alright?"' },
+        { type: 'p', text: "He stood on the pavement and thought about the Hooghly, which he could not see from here but which was not far — nothing in Kolkata is very far from the Hooghly, the river circles the city the way old cities are always circled by the things that made them possible — and he thought about fog and morning and an old house with a mosaic floor and a young woman with architectural plans and a piece of ivory with a deed inside it and seeds moving through cups in the dark and the particular weight of the moment when you stop choosing comfort over consequence." },
+        { type: 'd', text: '"Yes," he said. "I\'m alright."' },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Pradip Roychowdhury was convicted on four counts of abetment of culpable homicide eighteen months later. Nandan Basu on three. Dr. Chanda, who cooperated fully, received a suspended sentence and had his license revoked for five years." },
+        { type: 'p', text: "The 2015 Riya Bose file was reopened, reinvestigated, and closed again — this time correctly, with cause and connection established and the record reflecting what had actually happened to her. She was twenty-seven years old. She had worked in a mill. Her name was Riya Bose. This is now part of the official record and cannot be put back in a box." },
+        { type: 'p', text: "The heritage grant for Roychowdhury Bari was approved. Restoration began in March. Brishti Roychowdhury's plans, both wings, the whole house. Jiten Ghosh supervised the work on the courtyard mosaic, which was cleaned and re-grouted but not altered. The sixty-four squares. The four red sandstone castles." },
+        { type: 'p', text: "Meera left the house in April — the first time she had gone outside in two years and two months. She walked to the Hooghly ghat and stood there in the morning for a long time watching the river, which was doing what it has always done, which is move through the city in its own unhurried way, carrying everything downstream toward the sea." },
+        { type: 'p', text: "Dr. Sutapa Sen's book was published the following autumn. It was called The House Game: Board Games as Architecture of the Bengali Domestic Imagination, 1200–2024. The dedication read: For the houses that held us, and for the people the houses held. Chapter Twelve was about Roychowdhury Bari specifically — its Ashtapada courtyard, its game collection, the twelve pieces including the ivory board now in the custody of the Archaeological Survey of India pending the investigation's conclusion. It was the chapter that got reviewed in The Hindu and reviewed again in a Bengali literary journal and that caused a small argument in the Coffee House that lasted three weeks and was, by all accounts, deeply satisfying to everyone involved." },
+        { type: 'sb', text: "✦   ✦   ✦" },
+        { type: 'p', text: "Subir Mitra did not return to the CBI." },
+        { type: 'p', text: "He did not return to the Ballygunge balcony either, which had served its purpose and could be released." },
+        { type: 'p', text: "He took a small flat in Shyambazar, ten minutes from Roychowdhury Bari, in a lane where the fog came in off the Hooghly at four in the morning and the streetlights went amber and mournful and the old brick walls held the particular silence of things that have seen a great deal and are not surprised by very much anymore. He drank his morning tea on a step, not a balcony, which meant he was at street level, which meant the city came to him rather than him watching it from above." },
+        { type: 'p', text: "This suited him better." },
+        { type: 'p', text: "On Sundays he walked to the Coffee House and sat at a corner table and sometimes Amrita Das was there, working on her next piece, and sometimes Dr. Sen was there, arguing about something with someone, and once — just once — Brishti came with her rolled plans and spread them on the marble table and showed him what the restored house would look like when it was done." },
+        { type: 'p', text: "The plans were beautiful. Both wings integrated, the courtyard centred, the mosaic cleaned to its original colours — the black and white and red sandstone of the sixty-four squares showing clearly, the four castles marked in their original positions." },
+        { type: 'd', text: '"When will it be finished?" he asked.' },
+        { type: 'd', text: '"A year. Maybe more." She rolled the plans back. "The house is very old. Old houses take time."' },
+        { type: 'p', text: "He nodded. Outside the Coffee House, College Street moved through its perpetual condition of books and argument and chai and the specific quality of afternoon light that Kolkata produces in winter — golden, low, slanted through the buildings at an angle that makes even the ordinary look considered, like something placed there on purpose." },
+        { type: 'p', text: "The dice had been thrown. The symbol declared. The board had given its answer." },
+        { type: 'ip', text: "Not absolution. Not closure. Not the clean ending that cases are supposed to produce. Something more honest than that: the position after the final move, the board as it actually stands, all pieces where they are, the game complete, the players left to understand the shape of what they'd played." },
+        { type: 'p', text: "Subir paid for the coffee." },
+        { type: 'p', text: "He walked out into Kolkata." },
+        { type: 'p', text: "The city received him, as it receives everyone, without comment and without judgment, in the way of cities that are old enough to have seen every kind of story and have learned that the right response to a story is not verdict but witness." },
+        { type: 'ip', text: "It was witnessed." },
+        { type: 'ip', text: "This is the record." }
+      ]
+    }
+  ],
+
+  authorNote: [
+    { type: 'p', text: "Each chapter of this novel is structured to move as its game moves. Chapter One (Ashtapada) progresses through required waypoints in sequence, cannot skip stages, and reveals the board's shape gradually. Chapter Two (Chaturanga) introduces each character through their piece-nature: their movement type, their range, their inherent limitations. Chapter Three (Aadu Puli Aatam) is told from the perspective of the asymmetric player — the goat who cannot win by direct confrontation." },
+    { type: 'p', text: "Chapter Four (Chowka Bara) contains a structural zero: the investigation's apparent dead-end that becomes its highest-scoring move. Chapter Five (Moksha Patam) tracks the protagonist's moral snakes and ladders explicitly, naming the virtues and vices at each narrative junction. Chapter Six (Pachisi) moves in the circuit pattern of the cross-board, returning to the center before each new arm." },
+    { type: 'p', text: "Chapter Seven (Shatranj) is pure strategy, no chance — every development earned through calculation. Chapter Eight (Pallankuzhi) moves in the mancala's circular sowing rhythm, the investigation distributing its pieces through cups until the harvest becomes visible. Chapter Nine (Solah Seedhi) builds territorial position through flanking support structures." },
+    { type: 'p', text: "Chapter Ten (Dadu) is the only chapter with no antagonist and no forward investigation — it is the team crossing, the completion of the community's motion. Chapter Eleven (Langur Burja) strips everything back to the single declaration before the dice fall." },
+    { type: 'p', text: "The games described herein are real. They are ancient. They are still played. Roychowdhury Bari is fictional. The argument it makes about what games can hold — about the way a board can be a house, a house can be a board, and both can be a map of a life being lived inside them — is not." }
+  ]
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════════════════
+
+const state = {
+  currentSection: 'prelude', // 'prelude' | 'dramatis' | 'chapter-0..10' | 'note'
+  completed: new Set(),
+  xp: 0,
+  badges: new Set(),
+  startTime: null,
+  readTime: 0,
+  fontSizeClass: 'font-medium',
+  readingSections: ['dramatis', 'prelude', ...STORY.chapters.map((_,i) => `chapter-${i}`), 'note']
+};
+
+const XP_LEVELS = [
+  { min: 0,    label: "Novice Reader",      pct: 0 },
+  { min: 100,  label: "Curious Investigator", pct: 10 },
+  { min: 300,  label: "Piece Reader",       pct: 30 },
+  { min: 600,  label: "Keeper of the Board", pct: 55 },
+  { min: 900,  label: "Witness",            pct: 75 },
+  { min: 1200, label: "House Historian",    pct: 90 },
+  { min: 1500, label: "Shesh Daao — The Final Throw", pct: 100 }
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BADGES DEFINITION
+// ══════════════════════════════════════════════════════════════════════════════
+
+const ALL_BADGES = [
+  { id: "firstfoot",   name: "First Foot",      icon: "🚪", desc: "Entered the house. The fog has you now." },
+  { id: "dramatis",    name: "Know Your Pieces", icon: "👁", desc: "Studied every character before the game began." },
+  { id: "ashtapada",   name: "Wayfinder",        icon: "🔴", desc: "Completed the first circuit. The board reveals itself." },
+  { id: "chaturanga",  name: "Piece Reader",     icon: "♟", desc: "You see the piece behind the person." },
+  { id: "aadu",        name: "Encircler",         icon: "🐐", desc: "You understand that surrounding is stronger than striking." },
+  { id: "chowka",      name: "The Empty Throw",  icon: "🎲", desc: "You found the score hidden inside zero." },
+  { id: "moksha",      name: "Square 99 Survivor",icon: "🪜", desc: "You looked at your own snake and did not flinch." },
+  { id: "pachisi",     name: "The Return",        icon: "🏠", desc: "You found the center again after the longest circuit." },
+  { id: "shatranj",    name: "The Invisible King",icon: "♜", desc: "You understood that perfect defense is itself a form of victory." },
+  { id: "pallankuzhi", name: "The Empty Cup",     icon: "🪔", desc: "You learned to read what was left unsaid." },
+  { id: "solah",       name: "Center Held",       icon: "🗺", desc: "You held the center when everything at the edges collapsed." },
+  { id: "dadu",        name: "The Crossing",      icon: "🤝", desc: "You discovered that the only undefeatable move is community." },
+  { id: "langur",      name: "Heart Declared",    icon: "❤️", desc: "You placed your bet on what you truly believed." },
+  { id: "complete",    name: "The Record Kept",   icon: "📜", desc: "You witnessed the whole house. It was witnessed. This is the record." }
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BOARD DECORATION
+// ══════════════════════════════════════════════════════════════════════════════
+
+(function buildBoardDeco() {
+  const bd = document.getElementById('board-deco');
+  if (!bd) return;
+  const castles = [9, 18, 45, 54]; // 0-indexed positions in 8x8
+  for (let i = 0; i < 64; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cover-board-cell';
+    if (castles.includes(i)) cell.classList.add('castle');
+    else if ((Math.floor(i/8) + i%8) % 2 === 0) cell.classList.add('dark');
+    bd.appendChild(cell);
+  }
+})();
+
+// ══════════════════════════════════════════════════════════════════════════════
+// RENDERING
+// ══════════════════════════════════════════════════════════════════════════════
+
+function renderParagraphs(paras) {
+  return paras.map(para => {
+    switch (para.type) {
+      case 'p':  return `<p class="body-para">${para.text}</p>`;
+      case 'ip': return `<p class="body-para italic">${para.text}</p>`;
+      case 'd':  return `<p class="dialogue">${para.text}</p>`;
+      case 'sb': return `<div class="scene-break">${para.text}</div>`;
+      case 'gm': return `<div class="game-move"><p class="game-move-text">${para.text}</p></div>`;
+      default:   return `<p class="body-para">${para.text}</p>`;
+    }
+  }).join('');
+}
+
+function renderEpigraph(ep) {
+  return `<div class="epigraph">
+    <span class="epigraph-text">"${ep.text}"</span>
+    <span class="epigraph-attr">— ${ep.attr}</span>
+  </div>`;
+}
+
+function buildReaderContent() {
+  const reader = document.getElementById('reader');
+
+  // Title page
+  reader.innerHTML = `
+    <section class="section-titlepage" id="sec-titlepage">
+      <span class="title-ghar">GHAR</span>
+      <span class="title-khela">KHELA</span>
+      <div class="title-rule"></div>
+      <p class="title-sub">The House Game &nbsp;·&nbsp; A Neo-Noir Novella</p>
+      <div class="title-rule"></div>
+      <p class="title-meta">Kolkata &nbsp;◆&nbsp; Present Day &nbsp;◆&nbsp; Eleven Games &nbsp;◆&nbsp; Eleven Truths</p>
+    </section>
+
+    <!-- DRAMATIS PERSONAE -->
+    <section class="section-chapter" id="sec-dramatis">
+      <div class="dramatis-heading">Dramatis Personæ</div>
+      ${STORY.characters.map(c => `
+        <div class="suspect-entry">
+          <span class="suspect-name">${c.name}</span><span class="suspect-role">${c.role}</span>
+          <p class="suspect-desc">${c.desc}</p>
+        </div>
+      `).join('')}
+      <div class="chapter-nav">
+        <button class="chapter-nav-btn" disabled></button>
+        <button class="chapter-nav-btn next" onclick="navigateTo('prelude')">
+          <span><span class="ch-nav-label">Next</span>Prelude</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PRELUDE -->
+    <section class="section-chapter" id="sec-prelude">
+      <div class="ch-header">
+        <span class="ch-number">Prelude</span>
+        <span class="ch-bengali">The Fog</span>
+        <span class="ch-english">Before the board is revealed</span>
+      </div>
+      ${renderEpigraph(STORY.prelude.epigraph)}
+      ${renderParagraphs(STORY.prelude.paragraphs)}
+      <div class="chapter-nav">
+        <button class="chapter-nav-btn" onclick="navigateTo('dramatis')"><span>←</span><span><span class="ch-nav-label">Previous</span>Cast of Characters</span></button>
+        <button class="chapter-nav-btn next" onclick="navigateTo('chapter-0')"><span><span class="ch-nav-label">Next</span>Chapter One</span><span>→</span></button>
+      </div>
+    </section>
+
+    <!-- CHAPTERS -->
+    ${STORY.chapters.map((ch, i) => `
+      <section class="section-chapter" id="sec-chapter-${i}">
+        <div class="ch-header">
+          <span class="ch-number">Chapter ${ch.num}</span>
+          <span class="ch-bengali">${ch.bengali}</span>
+          <span class="ch-english">${ch.english}</span>
+          <div class="ch-game-tag">${ch.game}</div>
+        </div>
+        ${renderEpigraph(ch.epigraph)}
+        ${renderParagraphs(ch.paragraphs)}
+        <div class="chapter-complete-card" id="complete-card-${i}">
+          <span class="cc-icon">${ch.badge.icon}</span>
+          <div class="cc-label">Chapter Complete</div>
+          <div class="cc-title">${ch.bengali}</div>
+          <div class="cc-xp">+${ch.xp} XP earned</div>
+          <div class="cc-quote">"${ch.completionQuote}"</div>
+        </div>
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="navigateTo('${i === 0 ? 'prelude' : 'chapter-' + (i-1)}')">
+            <span>←</span><span><span class="ch-nav-label">Previous</span>${i === 0 ? 'Prelude' : STORY.chapters[i-1].bengali}</span>
+          </button>
+          <button class="chapter-nav-btn next" onclick="navigateTo('${i === STORY.chapters.length - 1 ? 'note' : 'chapter-' + (i+1)}')">
+            <span><span class="ch-nav-label">Next</span>${i === STORY.chapters.length - 1 ? "Author's Note" : STORY.chapters[i+1].bengali}</span><span>→</span>
+          </button>
+        </div>
+      </section>
+    `).join('')}
+
+    <!-- AUTHOR'S NOTE -->
+    <section class="section-chapter" id="sec-note">
+      <div class="ch-header">
+        <span class="ch-number">Afterword</span>
+        <span class="ch-bengali">A Note on the Games</span>
+        <span class="ch-english">The architecture of the narrative</span>
+      </div>
+      ${renderParagraphs(STORY.authorNote)}
+      <div class="chapter-nav">
+        <button class="chapter-nav-btn" onclick="navigateTo('chapter-10')">
+          <span>←</span><span><span class="ch-nav-label">Previous</span>Chapter Eleven</span>
+        </button>
+        <button class="chapter-nav-btn next" disabled><span>The House is Complete</span></button>
+      </div>
+    </section>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════════════════
+
+function navigateTo(sectionId, skipScroll) {
+  // Hide all sections
+  document.querySelectorAll('.section-chapter').forEach(s => s.classList.remove('active'));
+
+  const sec = document.getElementById(`sec-${sectionId}`);
+  if (!sec) return;
+
+  sec.classList.add('active');
+  state.currentSection = sectionId;
+
+  if (!skipScroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Fade in
+  setTimeout(() => { sec.classList.add('visible'); }, 50);
+
+  updateNavInfo(sectionId);
+  updateProgress();
+  updateBookmarkDots(sectionId);
+
+  // Mark completions
+  handleSectionComplete(sectionId);
+}
+
+function handleSectionComplete(sectionId) {
+  if (state.completed.has(sectionId)) return;
+  state.completed.add(sectionId);
+
+  if (sectionId === 'dramatis') {
+    addXP(50);
+    awardBadge('dramatis');
+    awardBadge('firstfoot');
+    updateStreakDots();
+  } else if (sectionId === 'prelude') {
+    addXP(75);
+    updateStreakDots();
+  } else if (sectionId.startsWith('chapter-')) {
+    const idx = parseInt(sectionId.split('-')[1]);
+    const ch = STORY.chapters[idx];
+    if (ch) {
+      addXP(ch.xp);
+      awardBadge(ch.badge.id);
+      showCompletionCard(idx);
+      updateStreakDots();
+      if (state.completed.size >= state.readingSections.length) {
+        setTimeout(() => awardBadge('complete'), 1500);
+      }
+    }
+  } else if (sectionId === 'note') {
+    addXP(100);
+    updateStreakDots();
+  }
+
+  updateStats();
+}
+
+function showCompletionCard(idx) {
+  const card = document.getElementById(`complete-card-${idx}`);
+  if (card) {
+    setTimeout(() => { card.classList.add('show'); }, 400);
+  }
+}
+
+function updateNavInfo(sectionId) {
+  const info = document.getElementById('nav-chapter-info');
+  if (!info) return;
+  if (sectionId === 'dramatis') info.textContent = 'Dramatis Personæ';
+  else if (sectionId === 'prelude') info.textContent = 'Prelude';
+  else if (sectionId === 'note') info.textContent = "Author's Note";
+  else if (sectionId.startsWith('chapter-')) {
+    const idx = parseInt(sectionId.split('-')[1]);
+    const ch = STORY.chapters[idx];
+    if (ch) info.textContent = `Ch. ${ch.num} — ${ch.bengali}`;
+  }
+}
+
+function updateProgress() {
+  const total = state.readingSections.length;
+  const done = state.completed.size;
+  const pct = (done / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function updateBookmarkDots(current) {
+  const container = document.getElementById('bookmark-dots');
+  container.innerHTML = '';
+  const sections = ['prelude', ...STORY.chapters.map((_,i) => `chapter-${i}`), 'note'];
+  sections.forEach(s => {
+    const dot = document.createElement('div');
+    dot.className = 'bookmark-dot';
+    if (s === current) dot.classList.add('active');
+    else if (state.completed.has(s)) dot.classList.add('completed');
+    dot.title = s;
+    dot.onclick = () => navigateTo(s);
+    container.appendChild(dot);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// XP & BADGES
+// ══════════════════════════════════════════════════════════════════════════════
+
+function addXP(amount) {
+  state.xp += amount;
+  updateXPDisplay();
+}
+
+function updateXPDisplay() {
+  const level = XP_LEVELS.filter(l => state.xp >= l.min).pop();
+  const label = document.getElementById('xp-label');
+  if (label) label.textContent = `${state.xp} XP · ${level.label}`;
+  const fill = document.getElementById('xp-fill');
+  if (fill) fill.style.width = level.pct + '%';
+}
+
+function awardBadge(badgeId) {
+  if (state.badges.has(badgeId)) return;
+  state.badges.add(badgeId);
+  const badge = ALL_BADGES.find(b => b.id === badgeId);
+  if (!badge) return;
+  updateBadgeGrid();
+  showToast(badge);
+  updateStats();
+}
+
+function updateBadgeGrid() {
+  const grid = document.getElementById('badge-grid');
+  if (!grid) return;
+  grid.innerHTML = ALL_BADGES.map(b => {
+    const earned = state.badges.has(b.id);
+    return `<div class="badge-item ${earned ? 'earned' : 'locked'}">
+      <div class="badge-new-indicator"></div>
+      <span class="badge-icon">${b.icon}</span>
+      <div class="badge-name">${b.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function showToast(badge) {
+  const toast = document.getElementById('achievement-toast');
+  document.getElementById('toast-icon').textContent = badge.icon;
+  document.getElementById('toast-title').textContent = badge.name;
+  document.getElementById('toast-desc').textContent = badge.desc;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+function updateStats() {
+  const chapters = STORY.chapters.length;
+  const done = [...state.completed].filter(s => s.startsWith('chapter-')).length;
+  const totalSecs = Math.floor(state.readTime / 1000 / 60);
+
+  document.getElementById('stat-chapters').textContent = `${done} / ${chapters}`;
+  document.getElementById('stat-time').textContent = `${totalSecs} min`;
+  document.getElementById('stat-games').textContent = `${done} / 11`;
+  document.getElementById('stat-badges').textContent = `${state.badges.size} / ${ALL_BADGES.length}`;
+}
+
+function updateStreakDots() {
+  const container = document.getElementById('streak-dots');
+  if (!container) return;
+  const sections = ['prelude', ...STORY.chapters.map((_,i) => `chapter-${i}`), 'note'];
+  container.innerHTML = sections.map(s => {
+    const done = state.completed.has(s);
+    const active = s === state.currentSection;
+    return `<div class="streak-dot ${done ? 'completed' : ''} ${active ? 'active' : ''}"></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TOC
+// ══════════════════════════════════════════════════════════════════════════════
+
+function buildTOC() {
+  const list = document.getElementById('toc-list');
+  const items = [
+    { id: 'dramatis', num: '—', bengali: 'Dramatis Personæ', english: 'Cast of Characters' },
+    { id: 'prelude',  num: '—', bengali: 'The Fog',          english: 'Prelude' },
+    ...STORY.chapters.map((ch, i) => ({ id: `chapter-${i}`, num: ch.num, bengali: ch.bengali, english: ch.english })),
+    { id: 'note', num: '—', bengali: "Author's Note", english: 'A Note on the Games' }
+  ];
+
+  list.innerHTML = items.map(item => `
+    <div class="toc-item ${item.id === state.currentSection ? 'active' : ''} ${state.completed.has(item.id) ? 'completed' : ''}"
+         onclick="navigateTo('${item.id}'); toggleTOC();" id="toc-${item.id}">
+      <span class="toc-num">${item.num}</span>
+      <div class="toc-text">
+        <div class="toc-bengali">${item.bengali}</div>
+        <div class="toc-english">${item.english}</div>
+      </div>
+      ${state.completed.has(item.id) ? '<span class="toc-check">✓</span>' : ''}
+    </div>
+  `).join('');
+}
+
+function toggleTOC() {
+  const sidebar = document.getElementById('toc-sidebar');
+  const overlay = document.getElementById('toc-overlay');
+  const isOpen = sidebar.classList.contains('open');
+
+  if (!isOpen) {
+    buildTOC();
+    sidebar.style.display = 'block';
+    overlay.style.display = 'block';
+    setTimeout(() => {
+      sidebar.classList.add('open');
+      overlay.style.opacity = '1';
+    }, 10);
+  } else {
+    sidebar.classList.remove('open');
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+      sidebar.style.display = 'none';
+      overlay.style.display = 'none';
+    }, 400);
+  }
+}
+
+function toggleRewards() {
+  const panel = document.getElementById('rewards-panel');
+  const isOpen = panel.classList.contains('open');
+  if (!isOpen) {
+    panel.style.display = 'block';
+    setTimeout(() => panel.classList.add('open'), 10);
+    updateBadgeGrid();
+    updateXPDisplay();
+    updateStats();
+    updateStreakDots();
+  } else {
+    panel.classList.remove('open');
+    setTimeout(() => { panel.style.display = 'none'; }, 400);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// FONT SIZE
+// ══════════════════════════════════════════════════════════════════════════════
+
+function setFontSize(size) {
+  const reader = document.getElementById('reader');
+  reader.classList.remove('font-small', 'font-medium', 'font-large');
+  reader.classList.add(`font-${size}`);
+  state.fontSizeClass = `font-${size}`;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[['small','medium','large'].indexOf(size)].classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// READING TIMER
+// ══════════════════════════════════════════════════════════════════════════════
+
+setInterval(() => {
+  if (state.startTime && document.hasFocus()) {
+    state.readTime += 1000;
+    updateStats();
+  }
+}, 1000);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BEGIN READING
+// ══════════════════════════════════════════════════════════════════════════════
+
+function beginReading() {
+  const trans = document.getElementById('page-transition');
+  trans.classList.add('fade-in');
+
+  setTimeout(() => {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('reader-nav').style.display = 'block';
+    document.getElementById('reader').style.display = 'block';
+    document.getElementById('reading-lamp').style.display = 'block';
+    document.getElementById('toc-sidebar').style.display = 'none';
+    document.getElementById('rewards-panel').style.display = 'none';
+    document.getElementById('bookmark-dots').style.display = 'flex';
+
+    state.startTime = Date.now();
+
+    // Start at Dramatis
+    navigateTo('dramatis');
+    updateBadgeGrid();
+    updateXPDisplay();
+
+    trans.classList.remove('fade-in');
+    trans.classList.add('fade-out');
+    setTimeout(() => trans.classList.remove('fade-out'), 400);
+
+    // First badge - entering the house
+    setTimeout(() => {
+      showToast(ALL_BADGES.find(b => b.id === 'firstfoot'));
+      state.badges.add('firstfoot');
+      updateBadgeGrid();
+    }, 800);
+
+  }, 400);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════════════════
+
+buildReaderContent();
+updateBadgeGrid();
+updateXPDisplay();
+
+// Intersection observer for scroll-triggered reveals
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.05 });
+
+document.querySelectorAll('.section-chapter, .section-prelude').forEach(s => revealObserver.observe(s));
+
+</script>
+</body>
+</html>
